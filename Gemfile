@@ -1,5 +1,8 @@
 source "https://rubygems.org"
 
+# Single source of truth for the Ruby version (keep Dockerfile ARG RUBY_VERSION in sync)
+ruby file: ".ruby-version"
+
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem "rails", "~> 8.0"
 # The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]

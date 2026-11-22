@@ -7,7 +7,7 @@
 # Pinned to the Ruby version in .ruby-version. Override at build time with:
 #   docker build --build-arg RUBY_VERSION=3.3.5 .
 
-ARG RUBY_VERSION=3.2.10
+ARG RUBY_VERSION=3.3.14
 FROM ruby:${RUBY_VERSION}-slim AS base
 
 WORKDIR /rails
@@ -38,7 +38,7 @@ RUN apt-get update -qq && \
 
 # Install gems first (good Docker layer caching: gems rarely change relative
 # to app code).
-COPY Gemfile Gemfile.lock ./
+COPY Gemfile Gemfile.lock .ruby-version ./
 RUN bundle install && \
     rm -rf "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git && \
     bundle exec bootsnap precompile --gemfile
