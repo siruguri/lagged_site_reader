@@ -12,7 +12,7 @@ class WritingController < ApplicationController
 
   private
   def get_prompt_from_llm
-    answer = OpenaiClient.new.ask(temperature: 1.0)
+    answer = OpenaiClient.new.writing_prompt(temperature: 1.0)
     WritingPrompt.create(prompt: answer, prompt_on: Date.current)
   end
 end
