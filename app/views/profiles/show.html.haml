@@ -1,13 +1,11 @@
 - content_for :head do
-  %link{rel: "preconnect", href: "https://fonts.googleapis.com"}
-  %link{rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap"}
   %link{rel: "stylesheet", href: "https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.css"}
   = javascript_import_module_tag "profile_avatar"
 
 .max-w-2xl.mx-auto.py-1.px-4
 
   .mb-6.py-4
-    %h1.text-3xl.font-bold Your Profile
+    %h1.text-3xl Your Profile
     %p.profile-subtitle This is how other writers will see you.
 
   .profile-card
