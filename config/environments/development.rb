@@ -3,6 +3,8 @@ require "active_support/core_ext/integer/time"
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
+  config.hosts << "www.lvh.me:3000"
+
   # Make code changes take effect immediately without server restart.
   config.enable_reloading = true
 
@@ -14,6 +16,9 @@ Rails.application.configure do
 
   # Enable server timing.
   config.server_timing = true
+
+  # Store uploaded files on local disk instead of hitting S3 in development.
+  config.active_storage.service = :local
 
   # Enable/disable Action Controller caching. By default Action Controller caching is disabled.
   # Run rails dev:cache to toggle Action Controller caching.
@@ -30,6 +35,10 @@ Rails.application.configure do
 
   # Don't care if the mailer can't send.
   config.action_mailer.raise_delivery_errors = false
+
+  # Deliver via SMTP to Mailcatcher (run `mailcatcher` separately, UI at http://localhost:1080).
+  config.action_mailer.delivery_method = :smtp
+  config.action_mailer.smtp_settings = { address: "localhost", port: 1025 }
 
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false

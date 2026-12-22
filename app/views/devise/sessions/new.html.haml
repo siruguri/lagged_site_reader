@@ -1,0 +1,23 @@
+.auth-container
+  .auth-card
+    %h2.auth-title Log in
+
+    = form_for(resource, as: resource_name, url: session_path(resource_name), local: true) do |f|
+      .form-group
+        = f.label :email
+        = f.email_field :email, autofocus: true, autocomplete: "email", class: "form-input"
+
+      .form-group
+        = f.label :password
+        = f.password_field :password, autocomplete: "current-password", class: "form-input"
+
+      - if devise_mapping.rememberable?
+        .form-group.checkbox-group
+          = f.check_box :remember_me
+          = f.label :remember_me
+
+      .form-actions
+        = f.submit "Log in", class: "btn-primary"
+
+    .auth-links
+      = render "devise/shared/links"

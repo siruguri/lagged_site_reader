@@ -1,0 +1,25 @@
+class Submission < ApplicationRecord
+  belongs_to :account
+
+  enum :status, { draft: 0, published: 1 }
+  enum :visibility, { closed: 0, open: 1 }
+
+  validates :title, :content, presence: true
+
+  def word_count
+    content.to_s.split.size
+  end
+
+  def typing_duration_label
+    seconds = typing_duration_seconds.to_i
+    return "—" if seconds <= 0
+
+    hours, rem = seconds.divmod(3600)
+    minutes, secs = rem.divmod(60)
+    parts = []
+    parts << "#{hours}h" if hours.positive?
+    parts << "#{minutes}m" if minutes.positive?
+    parts << "#{secs}s" if secs.positive? && hours.zero?
+    parts.join(" ")
+  end
+end

@@ -1,9 +1,14 @@
 source "https://rubygems.org"
 
+# Single source of truth for the Ruby version (keep Dockerfile ARG RUBY_VERSION in sync)
+ruby file: ".ruby-version"
+
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem "rails", "~> 8.0"
 # The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]
 gem "sprockets-rails"
+# Tailwind CSS for Rails [https://github.com/rails/tailwindcss-rails]
+gem "tailwindcss-rails"
 # Use sqlite3 as the database for Active Record
 gem "sqlite3", ">= 1.4"
 # Use the Puma web server [https://github.com/puma/puma]
@@ -36,6 +41,10 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+
+  # RSpec for Rails testing
+  gem "rspec-rails", "~> 8.0"
+  gem "rails-controller-testing", "~> 1.0"
 end
 
 group :development do
@@ -45,8 +54,12 @@ end
 
 
 # --- Everything App ----------------------------------------------
-gem "nokogiri",          "~> 1.16"
+gem "nokogiri",          "~> 1.19"
 gem "sidekiq",           "~> 7.0"
-gem "redis",             "~> 5.0"
-gem "sidekiq-scheduler", "~> 5.0"
+gem "redis",             "~> 6.0"
+gem "sidekiq-scheduler", "~> 6.0"
+gem "json"
+gem "devise",            "~> 5.0"
+gem "haml-rails",        "~> 3.1"
+gem "aws-sdk-s3",        "~> 1.0", require: false
 # -----------------------------------------------------------------

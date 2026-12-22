@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  devise_for :accounts
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
@@ -14,9 +15,21 @@ Rails.application.routes.draw do
       get :open
     end
   end
+
+  resources :submissions, only: [:index, :new, :create, :show] do
+    member do
+      patch :toggle_status
+    end
+  end
+  get 'profile', to: 'profiles#show'
+  patch 'profile', to: 'profiles#update'
+  patch 'profile/avatar', to: 'profiles#update_avatar'
+
+  get 'writing_prompt', to: 'writing#prompt'
+  get 'todo', to: 'pages#todo'
   get "posts/:post_type", to: "posts#by_type", as: :posts_by_type,
       constraints: { post_type: /long_form|links_roundup/ }
 
   # Defines the root path route ("/")
-  root "posts#index"
+  root "pages#landing"
 end

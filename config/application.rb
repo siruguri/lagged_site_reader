@@ -5,7 +5,7 @@ require "rails"
 require "active_model/railtie"
 require "active_job/railtie"
 require "active_record/railtie"
-# require "active_storage/engine"
+require "active_storage/engine"
 require "action_controller/railtie"
 require "action_mailer/railtie"
 # require "action_mailbox/engine"
@@ -22,6 +22,7 @@ module EverythingApp
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.0
+    config.logger = ActiveSupport::Logger.new("#{Rails.root}/log/#{Rails.env}.log")
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
@@ -38,5 +39,9 @@ module EverythingApp
 
     # Don't generate system test files.
     config.generators.system_tests = nil
+
+    # Serve Active Storage files through the Rails app instead of redirecting
+    # to signed S3 URLs, so the bucket can stay private (Block Public Access on).
+    config.active_storage.resolve_model_to_route = :rails_storage_proxy
   end
 end
