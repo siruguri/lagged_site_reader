@@ -1,5 +1,8 @@
 source "https://rubygems.org"
 
+# Single source of truth for the Ruby version (keep Dockerfile ARG RUBY_VERSION in sync)
+ruby file: ".ruby-version"
+
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem "rails", "~> 8.0"
 # The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]
@@ -53,8 +56,8 @@ end
 # --- Everything App ----------------------------------------------
 gem "nokogiri",          "~> 1.19"
 gem "sidekiq",           "~> 7.0"
-gem "redis",             "~> 5.0"
-gem "sidekiq-scheduler", "~> 5.0"
+gem "redis",             "~> 6.0"
+gem "sidekiq-scheduler", "~> 6.0"
 gem "json"
 gem "devise",            "~> 5.0"
 gem "haml-rails",        "~> 3.1"

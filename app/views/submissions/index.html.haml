@@ -12,6 +12,22 @@
         %path{d: "M5 12h14"}
       New Submission
 
+  - if @submissions.any?
+    .submissions-summary
+      .submissions-summary-heading At a glance
+      .submissions-summary-grid
+        .submissions-summary-item
+          .submissions-summary-label Longest time writing
+          - if @longest_writing
+            = link_to @longest_writing.title, submission_path(@longest_writing), class: "submissions-summary-title"
+            .submissions-summary-stat= @longest_writing.typing_duration_label
+          - else
+            .submissions-summary-empty Not tracked yet
+        .submissions-summary-item
+          .submissions-summary-label Most words
+          = link_to @most_words.title, submission_path(@most_words), class: "submissions-summary-title"
+          .submissions-summary-stat= "#{number_with_delimiter(@most_words.word_count)} #{'word'.pluralize(@most_words.word_count)}"
+
   - @submissions.each do |submission|
     .submission-card
       .submission-card-top
@@ -20,7 +36,16 @@
           %span.status-label= submission.status.capitalize
           .switch-track
             .switch-thumb
-      .submission-meta= submission.created_at.strftime("%b %d, %Y")
+      .submission-meta
+        %span= submission.created_at.strftime("%b %d, %Y")
+        %span.submission-info{ tabindex: "0", "aria-label": "#{submission.word_count} words, written in #{submission.typing_duration_label}" }
+          %svg{width: "13", height: "13", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true"}
+            %circle{cx: "12", cy: "12", r: "10"}
+            %path{d: "M12 16v-4"}
+            %path{d: "M12 8h.01"}
+          %span.submission-info-tooltip{ role: "tooltip" }
+            %span= "#{number_with_delimiter(submission.word_count)} #{'word'.pluralize(submission.word_count)}"
+            %span= "Writing time: #{submission.typing_duration_label}"
 
   :javascript
     document.addEventListener("click", function (event) {

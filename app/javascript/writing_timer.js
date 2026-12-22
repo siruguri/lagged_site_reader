@@ -1,43 +1,52 @@
-document.addEventListener('turbo:load', () => {
-  const contentField = document.querySelector('textarea[name="submission[content]"]');
+const IDLE_TIMEOUT_MS = 3000;
+let elapsedSeconds = 0;
+let tickInterval = null;
+let idleTimeout = null;
+let activeField = null;
+
+const formatTime = (totalSeconds) => {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, '0')}`;
+};
+
+const updateDisplay = () => {
   const timerDisplay = document.getElementById('writing-timer');
   const durationField = document.getElementById('typing-duration-seconds');
-  if (!contentField || !timerDisplay) return;
+  if (timerDisplay) timerDisplay.textContent = formatTime(elapsedSeconds);
+  if (durationField) durationField.value = elapsedSeconds;
+};
 
-  const IDLE_TIMEOUT_MS = 3000;
-  let elapsedSeconds = 0;
-  let tickInterval = null;
-  let idleTimeout = null;
+const stopTicking = () => {
+  clearInterval(tickInterval);
+  tickInterval = null;
+};
 
-  const formatTime = (totalSeconds) => {
-    const minutes = Math.floor(totalSeconds / 60);
-    const seconds = totalSeconds % 60;
-    return `${minutes}:${String(seconds).padStart(2, '0')}`;
-  };
+const startTicking = () => {
+  if (tickInterval) return;
+  tickInterval = setInterval(() => {
+    elapsedSeconds += 1;
+    updateDisplay();
+  }, 1000);
+};
 
-  const updateDisplay = () => {
-    timerDisplay.textContent = formatTime(elapsedSeconds);
-    if (durationField) durationField.value = elapsedSeconds;
-  };
+// Delegated so it works regardless of when this module loads relative to
+// turbo:load, and survives the DOM being replaced by Turbo.
+document.addEventListener('input', (e) => {
+  const contentField = e.target.closest('textarea[name="submission[content]"]');
+  if (!contentField) return;
 
-  const stopTicking = () => {
-    clearInterval(tickInterval);
-    tickInterval = null;
-  };
+  if (contentField !== activeField) {
+    // New page/form: start a fresh timer
+    stopTicking();
+    activeField = contentField;
+    elapsedSeconds = 0;
+  }
 
-  const startTicking = () => {
-    if (tickInterval) return;
-    tickInterval = setInterval(() => {
-      elapsedSeconds += 1;
-      updateDisplay();
-    }, 1000);
-  };
-
-  contentField.addEventListener('input', () => {
-    startTicking();
-    clearTimeout(idleTimeout);
-    idleTimeout = setTimeout(stopTicking, IDLE_TIMEOUT_MS);
-  });
-
-  updateDisplay();
+  startTicking();
+  clearTimeout(idleTimeout);
+  idleTimeout = setTimeout(stopTicking, IDLE_TIMEOUT_MS);
 });
+
+document.addEventListener('turbo:load', updateDisplay);
+updateDisplay();

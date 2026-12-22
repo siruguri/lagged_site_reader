@@ -6,7 +6,10 @@ class SubmissionsController < ApplicationController
   end
 
   def index
-    @submissions = current_account.submissions.order(created_at: :desc)
+    @submissions = current_account.submissions.order(created_at: :desc).to_a
+    @longest_writing = @submissions.select { |s| s.typing_duration_seconds.to_i.positive? }
+                                   .max_by(&:typing_duration_seconds)
+    @most_words = @submissions.max_by(&:word_count)
   end
 
   def new
