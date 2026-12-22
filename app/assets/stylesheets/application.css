@@ -1278,3 +1278,12 @@ ol li {
   background: oklch(0.32 0.03 60);
   transform: translateY(-1px);
 }
+
+.no-toolbar trix-toolbar {
+  display: none;
+}
+
+/* Tailwind's reset removes paragraph spacing. */
+.trix-content p {
+  margin: 0 0 1em;
+}

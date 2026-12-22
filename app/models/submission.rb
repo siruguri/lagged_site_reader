@@ -1,5 +1,6 @@
 class Submission < ApplicationRecord
   belongs_to :account
+  has_rich_text :content
 
   enum :status, { draft: 0, published: 1 }
   enum :visibility, { closed: 0, open: 1 }
@@ -7,7 +8,7 @@ class Submission < ApplicationRecord
   validates :title, :content, presence: true
 
   def word_count
-    content.to_s.split.size
+    content.to_plain_text.split.size
   end
 
   def typing_duration_label

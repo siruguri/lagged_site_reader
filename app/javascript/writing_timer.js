@@ -33,7 +33,7 @@ const startTicking = () => {
 // Delegated so it works regardless of when this module loads relative to
 // turbo:load, and survives the DOM being replaced by Turbo.
 document.addEventListener('input', (e) => {
-  const contentField = e.target.closest('textarea[name="submission[content]"]');
+  const contentField = e.target.closest('trix-editor');
   if (!contentField) return;
 
   if (contentField !== activeField) {
@@ -50,3 +50,6 @@ document.addEventListener('input', (e) => {
 
 document.addEventListener('turbo:load', updateDisplay);
 updateDisplay();
+
+// Plain writing editor: no file attachments.
+document.addEventListener('trix-file-accept', (e) => e.preventDefault());
