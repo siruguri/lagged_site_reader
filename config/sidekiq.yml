@@ -10,3 +10,7 @@
       cron: "15 4 * * *"        # 04:15 UTC every day
       class: NakedCapitalismDailyCrawlJob
       description: "Daily incremental crawl of nakedcapitalism.com"
+    daily_news_text:
+      cron: "30 11 * * *"       # 11:30 UTC every day (morning US Eastern)
+      class: DailyNewsTextJob
+      description: "Daily snapshot of headline/summary text from news RSS feeds"

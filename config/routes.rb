@@ -16,7 +16,14 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :submissions, only: [:index, :new, :create, :show]
+  resources :submissions, only: [:index, :new, :create, :show] do
+    member do
+      patch :toggle_status
+    end
+  end
+  get 'profile', to: 'profiles#show'
+  patch 'profile', to: 'profiles#update'
+  patch 'profile/avatar', to: 'profiles#update_avatar'
 
   get 'writing_prompt', to: 'writing#prompt'
   get 'todo', to: 'pages#todo'
