@@ -1,12 +1,13 @@
 !!!
 %html
   %head
-    %title= content_for(:title) || "Doom Scroll Preventer"
+    %title= content_for(:title) || "Get Your Writing Mojo On!"
     %meta{name: "viewport", content: "width=device-width,initial-scale=1"}
     %meta{name: "apple-mobile-web-app-capable", content: "yes"}
     = csrf_meta_tags
     = csp_meta_tag
     = javascript_inline_importmap_tag
+    = javascript_import_module_tag "@hotwired/turbo-rails"
     = yield :head
     %link{rel: "manifest", href: "/manifest.json"}
     %link{rel: "icon", href: "/icon.png", type: "image/png"}
@@ -18,13 +19,15 @@
   %body
     %nav.navbar
       .navbar-content
-        .navbar-brand Everything App
+        .navbar-brand
+          = link_to 'Writing Buddy', root_path
         .navbar-auth
           - if account_signed_in?
             .user-menu
               %button.user-icon-btn{title: "Account menu"} 👤
               .user-menu-dropdown
                 = link_to "📝 My Writing", submissions_path, class: "dropdown-link"
+                = link_to "👤 Profile", profile_path, class: "dropdown-link"
                 = button_to "🚪 Logout", destroy_account_session_path, method: :delete, form_class: "logout-form", class: "logout-link"
           - else
             = link_to "Login", new_account_session_path, class: "login-btn"

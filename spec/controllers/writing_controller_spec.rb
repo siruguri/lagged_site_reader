@@ -6,7 +6,7 @@ RSpec.describe WritingController, type: :controller do
       it "returns the existing prompt" do
         prompt_text = "test prompt text"
         WritingPrompt.create!(prompt: prompt_text, prompt_on: Date.current)
-        expect_any_instance_of(OpenaiClient).not_to receive(:ask)
+        expect_any_instance_of(OpenaiClient).not_to receive(:writing_prompt)
 
         get :prompt
 
@@ -17,7 +17,7 @@ RSpec.describe WritingController, type: :controller do
 
     context "when no writing prompt exists for today" do
       it "creates a new writing prompt and returns the answer" do
-        allow_any_instance_of(OpenaiClient).to receive(:ask).and_return("generated prompt")
+        allow_any_instance_of(OpenaiClient).to receive(:writing_prompt).and_return("generated prompt")
 
         get :prompt
 
@@ -29,12 +29,12 @@ RSpec.describe WritingController, type: :controller do
 
     context "when multiple requests are made on the same day" do
       it "returns the same prompt for all requests on the same day" do
-        allow_any_instance_of(OpenaiClient).to receive(:ask).and_return("first prompt")
+        allow_any_instance_of(OpenaiClient).to receive(:writing_prompt).and_return("first prompt")
 
         get :prompt
         first_answer = assigns(:answer)
 
-        allow_any_instance_of(OpenaiClient).to receive(:ask).and_return("second prompt")
+        allow_any_instance_of(OpenaiClient).to receive(:writing_prompt).and_return("second prompt")
 
         get :prompt
         second_answer = assigns(:answer)
@@ -44,7 +44,7 @@ RSpec.describe WritingController, type: :controller do
     end
 
     it "renders the prompt template" do
-      allow_any_instance_of(OpenaiClient).to receive(:ask).and_return("test answer")
+      allow_any_instance_of(OpenaiClient).to receive(:writing_prompt).and_return("test answer")
 
       get :prompt
 
