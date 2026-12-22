@@ -1,11 +1,7 @@
-- content_for :head do
-  %link{rel: "preconnect", href: "https://fonts.googleapis.com"}
-  %link{rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap"}
-
 .max-w-2xl.mx-auto.py-1.px-4
 
   .flex.justify-between.items-center.mb-6.py-4
-    %h1.text-3xl.font-bold Your Submissions
+    %h1.page-title.text-3xl Your Submissions
     = link_to new_submission_path, class: "new-submission-btn" do
       %svg{width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2.4", "stroke-linecap": "round", "stroke-linejoin": "round"}
         %path{d: "M12 5v14"}

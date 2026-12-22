@@ -1287,3 +1287,80 @@ ol li {
 .trix-content p {
   margin: 0 0 1em;
 }
+
+/* Shared writing-page styles (submissions index, show, new) */
+.page-title {
+  font-family: "Source Serif 4", ui-serif, Georgia, serif;
+  font-weight: 600;
+  color: oklch(0.24 0.02 50);
+}
+
+.writing-card {
+  background: oklch(0.995 0.004 80);
+  border: 1px solid oklch(0.87 0.015 70);
+  border-left: 3px solid oklch(0.62 0.1 75);
+  border-radius: 10px;
+  padding: 20px 24px;
+  color: oklch(0.24 0.02 50);
+}
+
+.writing-card .trix-content {
+  font-family: "Source Serif 4", ui-serif, Georgia, serif;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.field-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: oklch(0.5 0.07 70);
+}
+
+.field-input {
+  background: #fff;
+  border: 1px solid oklch(0.87 0.015 70);
+  border-radius: 8px;
+}
+
+.field-input:focus {
+  outline: 2px solid oklch(0.62 0.1 75);
+  outline-offset: 1px;
+}
+
+.writing-timer {
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: oklch(0.45 0.08 75);
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  background: oklch(0.975 0.015 80);
+  color: oklch(0.24 0.02 50);
+  border: 1px solid oklch(0.87 0.03 75);
+  border-radius: 8px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-outline:hover {
+  background: oklch(0.95 0.02 75);
+}
+
+.btn-outline:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.prompt-spinner {
+  border-color: oklch(0.89 0.035 75);
+  border-top-color: oklch(0.62 0.1 75);
+}
