@@ -52,3 +52,92 @@ RSpec.describe "WritingEntriesController#toggle_status", type: :request do
     end
   end
 end
+
+RSpec.describe "WritingEntriesController#show", type: :request do
+  let(:account) { Account.create!(email: "writer@example.com", password: "password123456", confirmed_at: Time.current) }
+
+  before { sign_in account }
+
+  it "shows your own writing_entry" do
+    writing_entry = account.writing_entries.create!(title: "My Piece", content: "...")
+
+    get writing_entry_path(writing_entry)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("My Piece")
+  end
+
+  it "does not show another account's writing_entry" do
+    other_account = Account.create!(email: "someone-else@example.com", password: "password123456", confirmed_at: Time.current)
+    other_writing_entry = other_account.writing_entries.create!(title: "Not Yours", content: "...")
+
+    get writing_entry_path(other_writing_entry)
+
+    expect(response).to have_http_status(:not_found)
+  end
+end
+
+RSpec.describe "WritingEntriesController#create", type: :request do
+  let(:account) { Account.create!(email: "writer@example.com", password: "password123456", confirmed_at: Time.current) }
+
+  before { sign_in account }
+
+  it "creates a writing_practice entry by default" do
+    post writing_entries_path, params: { writing_entry: { title: "New Piece", content: "..." } }
+
+    expect(response).to redirect_to(writing_entries_path)
+    expect(account.writing_entries.last).to be_writing_practice
+  end
+
+  it "creates a journal entry and returns to the Journal tab" do
+    post writing_entries_path, params: { writing_entry: { title: "Dear Diary", content: "...", kind: "journal_entry" } }
+
+    expect(response).to redirect_to(writing_entries_path(tab: "journal_entry"))
+    expect(account.writing_entries.last).to be_journal_entry
+  end
+end
+
+RSpec.describe "WritingEntriesController#index", type: :request do
+  let(:account) { Account.create!(email: "writer@example.com", password: "password123456", confirmed_at: Time.current) }
+
+  before { sign_in account }
+
+  def panel_titles(kind)
+    Nokogiri::HTML(response.body).css("#panel-#{kind} .writing-entry-title").map { |link| link.text.strip }
+  end
+
+  it "shows the 5 most recent entries of each kind in its own tab" do
+    6.times do |i|
+      account.writing_entries.create!(title: "Practice #{i}", content: "...", created_at: (10 - i).days.ago)
+    end
+    account.writing_entries.create!(title: "Dear Diary", content: "...", kind: :journal_entry)
+
+    get writing_entries_path
+
+    expect(panel_titles("writing_practice")).to eq((1..5).map { |i| "Practice #{i}" }.reverse)
+    expect(panel_titles("journal_entry")).to eq(["Dear Diary"])
+    expect(response.body).to include("See all 6")
+  end
+
+  it "summarizes only the entries in each tab" do
+    account.writing_entries.create!(title: "Short Practice", content: "one")
+    account.writing_entries.create!(title: "Long Diary", content: "one two three", kind: :journal_entry)
+
+    get writing_entries_path
+
+    page = Nokogiri::HTML(response.body)
+    expect(page.css("#panel-writing_practice .writing-entries-summary").text).to include("Short Practice")
+    expect(page.css("#panel-writing_practice .writing-entries-summary").text).not_to include("Long Diary")
+    expect(page.css("#panel-journal_entry .writing-entries-summary").text).to include("Long Diary")
+  end
+
+  it "lists every entry of one kind when asked" do
+    6.times { |i| account.writing_entries.create!(title: "Practice #{i}", content: "...") }
+    account.writing_entries.create!(title: "Dear Diary", content: "...", kind: :journal_entry)
+
+    get writing_entries_path(kind: "writing_practice")
+
+    titles = Nokogiri::HTML(response.body).css(".writing-entry-title").map { |link| link.text.strip }
+    expect(titles).to match_array((0..5).map { |i| "Practice #{i}" })
+  end
+end

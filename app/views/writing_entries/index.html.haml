@@ -1,73 +1,38 @@
+- content_for :head do
+  = javascript_import_module_tag "writing_entries_tabs", "writing_entries_status_toggle"
+
+- tab_labels = { "writing_practice" => "Writing Practice", "journal_entry" => "Journal" }
+- new_labels = { "writing_practice" => "New practice piece", "journal_entry" => "New journal entry" }
+- count_nouns = { "writing_practice" => "piece", "journal_entry" => "entry" }
+
+- content_for :primary_nav do
+  - if @all_kind
+    %nav.entry-tabs{ "aria-label": "Primary" }
+      - tab_labels.each do |kind, label|
+        = link_to label, writing_entries_path(tab: kind), class: "entry-tab", "aria-current": (kind == @all_kind ? "page" : nil)
+  - else
+    .entry-tabs{ role: "tablist", "aria-label": "Primary" }
+      - tab_labels.each do |kind, label|
+        %button.entry-tab{ type: "button", role: "tab", id: "tab-#{kind}", "aria-controls": "panel-#{kind}", "aria-selected": (kind == @active_kind).to_s }
+          = label
+
 .max-w-2xl.mx-auto.py-1.px-4
-
-  .flex.justify-between.items-center.mb-6.py-4
-    %h1.page-title.text-3xl Your Submissions
-    = link_to new_writing_entry_path, class: "new-writing-entry-btn" do
-      %svg{width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2.4", "stroke-linecap": "round", "stroke-linejoin": "round"}
-        %path{d: "M12 5v14"}
-        %path{d: "M5 12h14"}
-      New Submission
-
-  - if @writing_entries.any?
-    .writing-entries-summary
-      .writing-entries-summary-heading At a glance
-      .writing-entries-summary-grid
-        .writing-entries-summary-item
-          .writing-entries-summary-label Longest time writing
-          - if @longest_writing
-            = link_to @longest_writing.title, writing_entry_path(@longest_writing), class: "writing-entries-summary-title"
-            .writing-entries-summary-stat= @longest_writing.typing_duration_label
-          - else
-            .writing-entries-summary-empty Not tracked yet
-        .writing-entries-summary-item
-          .writing-entries-summary-label Most words
-          = link_to @most_words.title, writing_entry_path(@most_words), class: "writing-entries-summary-title"
-          .writing-entries-summary-stat= "#{number_with_delimiter(@most_words.word_count)} #{'word'.pluralize(@most_words.word_count)}"
-
-  - @writing_entries.each do |writing_entry|
-    .writing-entry-card
-      .writing-entry-card-top
-        = link_to writing_entry.title, writing_entry_path(writing_entry), class: "writing-entry-title"
-        %button.status-toggle{ type: "button", class: writing_entry.status, data: { toggle_status_url: toggle_status_writing_entry_path(writing_entry) }, "aria-pressed": writing_entry.published? }
-          %span.status-label= writing_entry.status.capitalize
-          .switch-track
-            .switch-thumb
-      .writing-entry-meta
-        %span= writing_entry.created_at.strftime("%b %d, %Y")
-        %span.writing-entry-info{ tabindex: "0", "aria-label": "#{writing_entry.word_count} words, written in #{writing_entry.typing_duration_label}" }
-          %svg{width: "13", height: "13", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true"}
-            %circle{cx: "12", cy: "12", r: "10"}
-            %path{d: "M12 16v-4"}
-            %path{d: "M12 8h.01"}
-          %span.writing-entry-info-tooltip{ role: "tooltip" }
-            %span= "#{number_with_delimiter(writing_entry.word_count)} #{'word'.pluralize(writing_entry.word_count)}"
-            %span= "Writing time: #{writing_entry.typing_duration_label}"
-
-  :javascript
-    document.addEventListener("click", function (event) {
-      var button = event.target.closest(".status-toggle[data-toggle-status-url]");
-      if (!button) return;
-
-      var url = button.dataset.toggleStatusUrl;
-      var csrfToken = document.querySelector('meta[name="csrf-token"]');
-
-      button.disabled = true;
-      fetch(url, {
-        method: "PATCH",
-        headers: {
-          "Accept": "application/json",
-          "X-CSRF-Token": csrfToken ? csrfToken.content : ""
-        },
-        credentials: "same-origin"
-      })
-        .then(function (res) { return res.ok ? res.json() : Promise.reject(res); })
-        .then(function (data) {
-          button.classList.remove("draft", "published");
-          button.classList.add(data.status);
-          button.setAttribute("aria-pressed", data.status === "published");
-          button.querySelector(".status-label").textContent =
-            data.status.charAt(0).toUpperCase() + data.status.slice(1);
-        })
-        .catch(function (err) { console.error("toggle status failed", err); })
-        .finally(function () { button.disabled = false; });
-    });
+  - if @all_kind
+    = render "toolbar", kind: @all_kind, count: @all_of_kind.size, noun: count_nouns[@all_kind], new_label: new_labels[@all_kind]
+    = link_to "← Back", writing_entries_path(tab: @all_kind), class: "entry-see-all"
+    %h2.entry-list-heading= "All #{tab_labels.fetch(@all_kind)}"
+    - if @all_of_kind.any?
+      = render partial: "writing_entry", collection: @all_of_kind
+    - else
+      %p.entry-tab-empty Nothing here yet.
+  - else
+    - @recent_by_kind.each do |kind, entries|
+      %div{ role: "tabpanel", id: "panel-#{kind}", "aria-labelledby": "tab-#{kind}", hidden: kind != @active_kind }
+        = render "toolbar", kind: kind, count: @count_by_kind.fetch(kind, 0), noun: count_nouns[kind], new_label: new_labels[kind]
+        - if entries.any?
+          = render "summary", longest: @longest_by_kind[kind], most_words: @most_words_by_kind[kind]
+          = render partial: "writing_entry", collection: entries
+        - else
+          %p.entry-tab-empty Nothing here yet.
+        - if @count_by_kind.fetch(kind, 0) > entries.size
+          = link_to "See all #{@count_by_kind[kind]}", writing_entries_path(kind: kind), class: "entry-see-all"

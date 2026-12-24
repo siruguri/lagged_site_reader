@@ -4,6 +4,7 @@ class WritingEntry < ApplicationRecord
 
   enum :status, { draft: 0, published: 1 }
   enum :visibility, { closed: 0, open: 1 }
+  enum :kind, { writing_practice: "writing_practice", journal_entry: "journal_entry" }, validate: true
 
   validates :title, :content, presence: true
 

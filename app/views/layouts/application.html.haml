@@ -25,6 +25,7 @@
       .navbar-content
         .navbar-brand
           = link_to 'Writing Buddy', root_path
+        = yield :primary_nav
         .navbar-auth
           - if account_signed_in?
             .user-menu

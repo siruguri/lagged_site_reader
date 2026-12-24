@@ -1,0 +1,17 @@
+.writing-entry-card
+  .writing-entry-card-top
+    = link_to writing_entry.title, writing_entry_path(writing_entry), class: "writing-entry-title"
+    %button.status-toggle{ type: "button", class: writing_entry.status, data: { toggle_status_url: toggle_status_writing_entry_path(writing_entry) }, "aria-pressed": writing_entry.published? }
+      %span.status-label= writing_entry.status.capitalize
+      .switch-track
+        .switch-thumb
+  .writing-entry-meta
+    %span= writing_entry.created_at.strftime("%b %d, %Y")
+    %span.writing-entry-info{ tabindex: "0", "aria-label": "#{writing_entry.word_count} words, written in #{writing_entry.typing_duration_label}" }
+      %svg{width: "13", height: "13", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true"}
+        %circle{cx: "12", cy: "12", r: "10"}
+        %path{d: "M12 16v-4"}
+        %path{d: "M12 8h.01"}
+      %span.writing-entry-info-tooltip{ role: "tooltip" }
+        %span= "#{number_with_delimiter(writing_entry.word_count)} #{'word'.pluralize(writing_entry.word_count)}"
+        %span= "Writing time: #{writing_entry.typing_duration_label}"

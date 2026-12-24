@@ -1,0 +1,12 @@
+%section.writing-entries-summary{ "aria-label": "At a glance" }
+  .writing-entries-summary-item
+    .writing-entries-summary-label Longest time writing
+    - if longest
+      = link_to longest.title, writing_entry_path(longest), class: "writing-entries-summary-title"
+      .writing-entries-summary-stat= longest.typing_duration_label
+    - else
+      .writing-entries-summary-empty Not tracked yet
+  .writing-entries-summary-item
+    .writing-entries-summary-label Most words
+    = link_to most_words.title, writing_entry_path(most_words), class: "writing-entries-summary-title"
+    .writing-entries-summary-stat= "#{number_with_delimiter(most_words.word_count)} #{'word'.pluralize(most_words.word_count)}"

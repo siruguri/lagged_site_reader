@@ -1,5 +1,7 @@
 pin "@hotwired/turbo-rails", to: "turbo.min.js", preload: true
 pin "writing_entries_prompt"
+pin "writing_entries_tabs"
+pin "writing_entries_status_toggle"
 pin "writing_timer"
 pin "trix_paragraphs"
 pin "profile_avatar"

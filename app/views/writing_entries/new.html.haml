@@ -21,6 +21,7 @@
         %span#writing-timer.writing-timer 0:00
       .no-toolbar
         = form.rich_textarea :content, placeholder: "Write your content here...", class: "field-input trix-content w-full min-h-96 px-3 py-2"
+      = form.hidden_field :kind
       = form.hidden_field :typing_duration_seconds, id: "typing-duration-seconds"
 
     .flex.gap-4
