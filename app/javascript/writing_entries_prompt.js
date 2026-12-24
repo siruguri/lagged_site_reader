@@ -10,7 +10,7 @@ document.addEventListener('click', async (e) => {
   try {
     const response = await fetch('/writing_prompt.json');
     const data = await response.json();
-    const titleField = document.querySelector('input[name="submission[title]"]');
+    const titleField = document.querySelector('input[name="writing_entry[title]"]');
 
     if (data.prompt && titleField) {
       titleField.value = data.prompt;

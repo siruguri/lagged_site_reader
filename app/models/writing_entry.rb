@@ -1,4 +1,4 @@
-class Submission < ApplicationRecord
+class WritingEntry < ApplicationRecord
   belongs_to :account
   has_rich_text :content
 

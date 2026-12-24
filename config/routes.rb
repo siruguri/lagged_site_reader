@@ -16,7 +16,7 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :submissions, only: [:index, :new, :create, :show] do
+  resources :writing_entries, only: [:index, :new, :create, :show] do
     member do
       patch :toggle_status
     end

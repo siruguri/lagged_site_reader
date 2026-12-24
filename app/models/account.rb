@@ -5,7 +5,7 @@ class Account < ApplicationRecord
          :recoverable, :rememberable, :validatable,
          :confirmable
 
-  has_many :submissions, dependent: :destroy
+  has_many :writing_entries, dependent: :destroy
   has_one :profile, dependent: :destroy
 
   after_create :create_profile!

@@ -1,11 +1,11 @@
 - content_for :head do
-  = javascript_import_module_tag "trix", "@rails/actiontext", "trix_paragraphs", "submissions_prompt", "writing_timer"
+  = javascript_import_module_tag "trix", "@rails/actiontext", "trix_paragraphs", "writing_entries_prompt", "writing_timer"
 
 .max-w-2xl.mx-auto.py-8.px-4
 
   %h1.page-title.text-3xl.mb-6 Write!
 
-  = form_with(model: @submission, local: true, html: { class: "writing-card" }) do |form|
+  = form_with(model: @writing_entry, local: true, html: { class: "writing-card" }) do |form|
     .mb-6
       .flex.gap-2.mb-2
         = form.label :title, class: "field-label mt-2"
@@ -24,5 +24,5 @@
       = form.hidden_field :typing_duration_seconds, id: "typing-duration-seconds"
 
     .flex.gap-4
-      = form.submit "Submit", class: "new-submission-btn border-0 cursor-pointer"
+      = form.submit "Submit", class: "new-writing-entry-btn border-0 cursor-pointer"
       = link_to "Cancel", root_path, class: "btn-outline"

@@ -702,8 +702,8 @@ ol li {
   list-style-type: decimal;
 }
 
-/* Summary box (submissions#index) */
-.submissions-summary {
+/* Summary box (writing_entries#index) */
+.writing-entries-summary {
   background: linear-gradient(180deg, oklch(0.975 0.015 80), oklch(0.99 0.006 80));
   border: 1px solid oklch(0.87 0.03 75);
   border-left: 3px solid oklch(0.62 0.1 75);
@@ -712,7 +712,7 @@ ol li {
   margin-bottom: 24px;
 }
 
-.submissions-summary-heading {
+.writing-entries-summary-heading {
   font-size: 11px;
   font-weight: 300;
   letter-spacing: 0.12em;
@@ -721,28 +721,28 @@ ol li {
   margin-bottom: 12px;
 }
 
-.submissions-summary-grid {
+.writing-entries-summary-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
 }
 
-.submissions-summary-item {
+.writing-entries-summary-item {
   min-width: 0;
 }
 
-.submissions-summary-item + .submissions-summary-item {
+.writing-entries-summary-item + .writing-entries-summary-item {
   border-left: 1px solid oklch(0.88 0.02 70);
   padding-left: 20px;
 }
 
-.submissions-summary-label {
+.writing-entries-summary-label {
   font-size: 12px;
   color: oklch(0.55 0.02 60);
   margin-bottom: 4px;
 }
 
-.submissions-summary-title {
+.writing-entries-summary-title {
   display: block;
   font-size: 17px;
   font-weight: 400;
@@ -754,31 +754,31 @@ ol li {
   text-overflow: ellipsis;
 }
 
-.submissions-summary-title:hover {
+.writing-entries-summary-title:hover {
   color: oklch(0.4 0.1 75);
   text-decoration: underline;
 }
 
-.submissions-summary-stat {
+.writing-entries-summary-stat {
   font-size: 12px;
   font-weight: 300;
   color: oklch(0.45 0.08 75);
   margin-top: 2px;
 }
 
-.submissions-summary-empty {
+.writing-entries-summary-empty {
   font-size: 14px;
   font-style: italic;
   color: oklch(0.6 0.02 60);
 }
 
 @media (max-width: 520px) {
-  .submissions-summary-grid {
+  .writing-entries-summary-grid {
     grid-template-columns: 1fr;
     gap: 14px;
   }
 
-  .submissions-summary-item + .submissions-summary-item {
+  .writing-entries-summary-item + .writing-entries-summary-item {
     border-left: none;
     padding-left: 0;
     border-top: 1px solid oklch(0.88 0.02 70);
@@ -786,8 +786,8 @@ ol li {
   }
 }
 
-/* Submission cards (submissions#index) */
-.submission-card {
+/* WritingEntry cards (writing_entries#index) */
+.writing-entry-card {
   background: oklch(0.995 0.004 80);
   border: 1px solid oklch(0.87 0.015 70);
   border-radius: 10px;
@@ -796,20 +796,20 @@ ol li {
   transition: box-shadow 150ms ease, transform 150ms ease, border-color 150ms ease;
 }
 
-.submission-card:hover {
+.writing-entry-card:hover {
   box-shadow: 0 6px 20px -6px oklch(0.4 0.03 60 / 0.22);
   transform: translateY(-2px);
   border-color: oklch(0.8 0.02 70);
 }
 
-.submission-card-top {
+.writing-entry-card-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
 }
 
-.submission-title {
+.writing-entry-title {
   font-size: 18px;
   font-weight: 400;
   line-height: 1.25;
@@ -822,12 +822,12 @@ ol li {
   text-overflow: ellipsis;
 }
 
-.submission-title:hover {
+.writing-entry-title:hover {
   color: oklch(0.4 0.1 75);
   text-decoration: underline;
 }
 
-.submission-meta {
+.writing-entry-meta {
   font-size: 12px;
   letter-spacing: 0.03em;
   color: oklch(0.55 0.02 60);
@@ -837,7 +837,7 @@ ol li {
   gap: 6px;
 }
 
-.submission-info {
+.writing-entry-info {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -847,12 +847,12 @@ ol li {
   outline: none;
 }
 
-.submission-info:hover,
-.submission-info:focus-visible {
+.writing-entry-info:hover,
+.writing-entry-info:focus-visible {
   color: oklch(0.4 0.1 75);
 }
 
-.submission-info-tooltip {
+.writing-entry-info-tooltip {
   position: absolute;
   left: 50%;
   bottom: calc(100% + 8px);
@@ -874,7 +874,7 @@ ol li {
   z-index: 10;
 }
 
-.submission-info-tooltip::after {
+.writing-entry-info-tooltip::after {
   content: "";
   position: absolute;
   top: 100%;
@@ -884,8 +884,8 @@ ol li {
   border-top-color: oklch(0.26 0.02 50);
 }
 
-.submission-info:hover .submission-info-tooltip,
-.submission-info:focus-visible .submission-info-tooltip {
+.writing-entry-info:hover .writing-entry-info-tooltip,
+.writing-entry-info:focus-visible .writing-entry-info-tooltip {
   opacity: 1;
   visibility: visible;
   transform: translateX(-50%) translateY(0);
@@ -958,7 +958,7 @@ ol li {
   box-shadow: 0 2px 6px oklch(0.35 0.03 60 / 0.5);
 }
 
-.new-submission-btn {
+.new-writing-entry-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -973,14 +973,14 @@ ol li {
   transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
 }
 
-.new-submission-btn:hover {
+.new-writing-entry-btn:hover {
   background: oklch(0.32 0.03 60);
   box-shadow: 0 4px 14px -4px oklch(0.3 0.03 60 / 0.35);
   transform: translateY(-1px);
   text-decoration: none;
 }
 
-.new-submission-btn:active {
+.new-writing-entry-btn:active {
   transform: translateY(0);
 }
 
@@ -1287,7 +1287,7 @@ ol li {
   margin: 0 0 1em;
 }
 
-/* Shared writing-page styles (submissions index, show, new) */
+/* Shared writing-page styles (writing_entries index, show, new) */
 .page-title {
   font-weight: 300;
   color: oklch(0.24 0.02 50);
