@@ -1,12 +1,39 @@
 class WritingEntry < ApplicationRecord
   belongs_to :account
   has_rich_text :content
+  has_many :versions, class_name: "EntryVersion", dependent: :destroy
 
   enum :status, { draft: 0, published: 1 }
   enum :visibility, { closed: 0, open: 1 }
   enum :kind, { writing_practice: "writing_practice", journal_entry: "journal_entry" }, validate: true
 
   validates :title, :content, presence: true
+
+  def latest_version
+    versions.order(:number).last
+  end
+
+  # "never" checked in, "changed" since the latest version, or "matches" it.
+  def version_state
+    latest = latest_version
+    return "never" unless latest
+
+    title == latest.title && content.body.to_html == latest.content.body.to_html ? "matches" : "changed"
+  end
+
+  # Snapshots the saved entry. Does nothing if the latest version already matches.
+  def check_in!(note: nil)
+    with_lock do
+      next if version_state == "matches"
+
+      versions.create!(
+        number: latest_version&.number.to_i + 1,
+        title: title,
+        content: content.body.to_html,
+        note: note.presence
+      )
+    end
+  end
 
   def word_count
     content.to_plain_text.split.size

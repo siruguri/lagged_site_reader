@@ -1,0 +1,28 @@
+- content_for :head do
+  = javascript_import_module_tag "trix", "@rails/actiontext", "trix_paragraphs", "writing_entries_prompt", "writing_entries_shortcuts", "writing_entries_check_in", "writing_timer"
+
+%div{class: "w-[90%] mx-auto py-6"}
+  = form_with(model: @writing_entry, local: true) do |form|
+    .flex.flex-wrap.items-center.gap-3.mb-4
+      - unless @writing_entry.new_record?
+        = render "version_status", entry: @writing_entry
+      %span#writing-timer.writing-timer 0:00
+      #prompt-spinner.hidden{class: "animate-spin rounded-full h-5 w-5 border-2 prompt-spinner"}
+      .flex.gap-3.ml-auto
+        - if @writing_entry.new_record?
+          %button#get-prompt-btn.btn-outline{type: "button"}
+            Get Today's Prompt
+        = link_to "Cancel", @writing_entry.new_record? ? root_path : writing_entry_path(@writing_entry), class: "btn-outline"
+        = form.submit @writing_entry.new_record? ? "Submit" : "Save", class: @writing_entry.new_record? ? "new-writing-entry-btn border-0 cursor-pointer" : "btn-outline"
+        - unless @writing_entry.new_record?
+          = render "check_in", entry: @writing_entry
+
+    .doc-page
+      = form.label :title, class: "sr-only"
+      = form.text_area :title, rows: 1, placeholder: "Untitled", autofocus: @writing_entry.new_record?, class: "doc-title"
+      = form.label :content, class: "sr-only"
+      .no-toolbar
+        = form.rich_textarea :content, placeholder: "Start writing...", class: "doc-body trix-content"
+
+    = form.hidden_field :kind
+    = form.hidden_field :typing_duration_seconds, id: "typing-duration-seconds", data: { initial_seconds: @writing_entry.typing_duration_seconds.to_i }

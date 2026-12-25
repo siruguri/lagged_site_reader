@@ -16,10 +16,11 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :writing_entries, only: [:index, :new, :create, :show] do
+  resources :writing_entries, only: [:index, :new, :create, :show, :edit, :update] do
     member do
       patch :toggle_status
     end
+    resources :versions, only: [:show, :create], param: :number, controller: "entry_versions"
   end
   get 'profile', to: 'profiles#show'
   patch 'profile', to: 'profiles#update'

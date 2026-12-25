@@ -1,7 +1,27 @@
+- content_for :head do
+  = javascript_import_module_tag "writing_entries_check_in"
+
 .max-w-2xl.mx-auto.py-4.px-4
+  .flex.flex-wrap.items-center.gap-3.mb-4
+    = render "version_status", entry: @writing_entry
+    = form_with(url: writing_entry_versions_path(@writing_entry), class: "ml-auto") do
+      = render "check_in", entry: @writing_entry
+
+  - if @shown_version
+    %p.unchecked-banner
+      = "You have newer changes that aren't checked in. Showing v#{@shown_version.number}."
+      = link_to "View current text", writing_entry_path(@writing_entry, current: 1)
+  - elsif @unchecked_changes
+    %p.unchecked-banner
+      Showing your current text, which isn't checked in.
+      = link_to "View v#{@latest_version.number}", writing_entry_path(@writing_entry)
 
   .mb-8
-    %h1.page-title.text-4xl= @writing_entry.title
+    %h1.page-title.text-4xl= (@shown_version || @writing_entry).title
 
-  .writing-card.leading-relaxed
-    = @writing_entry.content  
+  .writing-card.leading-relaxed.relative.has-edit-link
+    = link_to edit_writing_entry_path(@writing_entry), class: "entry-edit-link", title: "Edit", "aria-label": "Edit" do
+      %svg{width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true"}
+        %path{d: "M12 20h9"}
+        %path{d: "M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"}
+    = (@shown_version || @writing_entry).content

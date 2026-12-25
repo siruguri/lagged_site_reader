@@ -5,6 +5,10 @@ class WritingEntriesController < ApplicationController
 
   def show
     @writing_entry = current_account.writing_entries.find(params[:id])
+    # With unchecked changes, show the latest version unless the current text is asked for.
+    @latest_version = @writing_entry.latest_version
+    @unchecked_changes = @writing_entry.version_state == "changed"
+    @shown_version = @latest_version if @unchecked_changes && !params[:current]
   end
 
   def index
@@ -24,6 +28,26 @@ class WritingEntriesController < ApplicationController
 
   def new
     @writing_entry = WritingEntry.new(kind: WritingEntry.kinds.key?(params[:kind]) ? params[:kind] : "writing_practice")
+  end
+
+  def edit
+    @writing_entry = current_account.writing_entries.find(params[:id])
+  end
+
+  def update
+    @writing_entry = current_account.writing_entries.find(params[:id])
+    saved = @writing_entry.transaction do
+      next false unless @writing_entry.update(writing_entry_params)
+
+      @writing_entry.check_in!(note: params[:version_note]) if params[:check_in]
+      true
+    end
+
+    if saved
+      redirect_to writing_entry_path(@writing_entry), notice: 'Submission updated successfully.'
+    else
+      render :edit, status: :unprocessable_entity
+    end
   end
 
   def toggle_status

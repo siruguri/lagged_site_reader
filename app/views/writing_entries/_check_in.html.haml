@@ -1,0 +1,12 @@
+- next_version = entry.latest_version&.number.to_i + 1
+
+.check-in
+  %button.new-writing-entry-btn.check-in-open{ type: "button", disabled: entry.version_state == "matches", "aria-expanded": "false" }= "Check in v#{next_version}"
+  .check-in-panel{ hidden: true, role: "dialog", "aria-label": "Check in as version #{next_version}" }
+    %p.check-in-title= "Check in as version #{next_version}"
+    %label.field-label{ for: "version_note" } What changed? (optional)
+    %input#version_note.field-input.check-in-note{ type: "text", name: "version_note", placeholder: "Tightened the opening", autocomplete: "off" }
+    %p.version-hint= "New comments will go to v#{next_version}."
+    .flex.gap-3.justify-end
+      %button.btn-outline.check-in-cancel{ type: "button" } Cancel
+      %button.new-writing-entry-btn.check-in-confirm{ type: "submit", name: "check_in", value: "1" } Check in

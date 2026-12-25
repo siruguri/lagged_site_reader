@@ -141,3 +141,49 @@ RSpec.describe "WritingEntriesController#index", type: :request do
     expect(titles).to match_array((0..5).map { |i| "Practice #{i}" })
   end
 end
+
+RSpec.describe "WritingEntriesController#edit and #update", type: :request do
+  let(:account) { Account.create!(email: "writer@example.com", password: "password123456", confirmed_at: Time.current) }
+  let(:writing_entry) { account.writing_entries.create!(title: "My Piece", content: "Old words", typing_duration_seconds: 90) }
+
+  before { sign_in account }
+
+  it "shows the form with the saved writing time" do
+    get edit_writing_entry_path(writing_entry)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("My Piece", "Old words", 'data-initial-seconds="90"')
+  end
+
+  it "saves changes and returns to the entry" do
+    patch writing_entry_path(writing_entry), params: { writing_entry: { title: "Better Piece", content: "New words" } }
+
+    expect(response).to redirect_to(writing_entry_path(writing_entry))
+    expect(writing_entry.reload.title).to eq("Better Piece")
+    expect(writing_entry.content.to_plain_text).to eq("New words")
+  end
+
+  it "re-renders the form when the title is blank" do
+    patch writing_entry_path(writing_entry), params: { writing_entry: { title: "" } }
+
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(writing_entry.reload.title).to eq("My Piece")
+  end
+
+  let(:other) do
+    other_account = Account.create!(email: "someone-else@example.com", password: "password123456", confirmed_at: Time.current)
+    other_account.writing_entries.create!(title: "Not Yours", content: "...")
+  end
+
+  it "does not show the edit form for another account's entry" do
+    get edit_writing_entry_path(other)
+
+    expect(response).to have_http_status(:not_found)
+  end
+
+  it "does not update another account's entry" do
+    patch writing_entry_path(other), params: { writing_entry: { title: "Mine now" } }
+    expect(response).to have_http_status(:not_found)
+    expect(other.reload.title).to eq("Not Yours")
+  end
+end

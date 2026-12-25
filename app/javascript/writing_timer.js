@@ -13,8 +13,11 @@ const formatTime = (totalSeconds) => {
 const updateDisplay = () => {
   const timerDisplay = document.getElementById('writing-timer');
   const durationField = document.getElementById('typing-duration-seconds');
-  if (timerDisplay) timerDisplay.textContent = formatTime(elapsedSeconds);
-  if (durationField) durationField.value = elapsedSeconds;
+  // Editing adds to the time already saved on the entry.
+  const savedSeconds = Number(durationField?.dataset.initialSeconds) || 0;
+  const totalSeconds = savedSeconds + (activeField?.isConnected ? elapsedSeconds : 0);
+  if (timerDisplay) timerDisplay.textContent = formatTime(totalSeconds);
+  if (durationField) durationField.value = totalSeconds;
 };
 
 const stopTicking = () => {

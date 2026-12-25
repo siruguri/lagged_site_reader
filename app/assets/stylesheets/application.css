@@ -1405,3 +1405,174 @@ ol li {
 strong, b {
   font-weight: 600;
 }
+
+/* Document-style editor (writing_entries#new) */
+.doc-page {
+  min-height: 75vh;
+  padding: clamp(1.5rem, 6vw, 5rem);
+  background: #fff;
+  border: 1px solid oklch(0.9 0.012 75);
+  border-radius: 4px;
+  box-shadow: 0 2px 12px oklch(0.4 0.03 60 / 0.1);
+  color: oklch(0.24 0.02 50);
+}
+
+.doc-title {
+  display: block;
+  width: 100%;
+  field-sizing: content;
+  resize: none;
+  overflow: hidden;
+  padding: 0;
+  margin-bottom: 1.5rem;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* Overrides the boxed trix-editor defaults in actiontext.css. */
+trix-editor.doc-body {
+  min-height: 50vh;
+  padding: 0;
+  border: none;
+  font-size: 18px;
+}
+
+.doc-title::placeholder,
+trix-editor.doc-body:empty::before {
+  color: oklch(0.72 0.012 65);
+}
+
+.entry-edit-link {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  padding: 8px;
+  border-radius: 8px;
+  color: oklch(0.5 0.07 70);
+}
+
+.entry-edit-link:hover {
+  background: oklch(0.95 0.02 75);
+  color: oklch(0.24 0.02 50);
+}
+
+/* Keeps the text clear of the pencil. */
+.writing-card.has-edit-link {
+  padding-right: 56px;
+}
+
+/* Version status and check-in (writing_entries show and edit) */
+.version-history,
+.check-in {
+  position: relative;
+}
+
+.version-history summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.version-history summary::-webkit-details-marker { display: none; }
+
+.version-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid oklch(0.62 0.1 75);
+}
+
+.version-history[data-version-state="changed"] .version-dot { background: oklch(0.62 0.1 75); }
+
+.version-history[data-version-state="matches"] .version-dot {
+  border-color: oklch(0.6 0.13 155);
+  background: oklch(0.6 0.13 155);
+}
+
+.version-menu,
+.check-in-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  z-index: 20;
+  background: #fff;
+  border: 1px solid oklch(0.87 0.015 70);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px -8px oklch(0.4 0.03 60 / 0.3);
+}
+
+.version-menu {
+  left: 0;
+  width: 260px;
+  padding: 6px;
+}
+
+.version-menu-item {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.version-menu-item:hover { background: oklch(0.975 0.015 80); }
+
+.version-menu-item small {
+  grid-column: 2;
+  color: oklch(0.55 0.02 60);
+}
+
+.check-in-panel {
+  right: 0;
+  width: min(320px, 90vw);
+  padding: 16px;
+}
+
+/* [hidden] needs restating where a class sets its own display. */
+.check-in-panel[hidden] { display: none; }
+
+.check-in-title {
+  margin: 0 0 12px;
+  font-weight: 400;
+}
+
+.check-in-note {
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+}
+
+.version-hint {
+  margin: 8px 0 12px;
+  font-size: 13px;
+  color: oklch(0.55 0.02 60);
+}
+
+.check-in .new-writing-entry-btn {
+  border: 0;
+  cursor: pointer;
+}
+
+.check-in-open:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}
+
+.unchecked-banner {
+  margin: 0 0 16px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: oklch(0.975 0.015 80);
+  font-size: 14px;
+}

@@ -1,0 +1,20 @@
+- state = entry.version_state
+- versions = entry.versions.order(number: :desc).to_a
+- label = { "never" => "Not checked in yet", "changed" => "Uncommitted draft", "matches" => "v#{versions.first&.number}" }[state]
+
+-# A rejected save re-renders the editor with text that is not saved.
+- label = "Unsaved changes" if entry.errors.any?
+
+%details.version-history{ data: { version_state: state } }
+  %summary
+    %span.version-dot{ "aria-hidden": "true" }
+    %span.version-label= label
+    %span{ "aria-hidden": "true" } ▾
+  .version-menu
+    - if versions.empty?
+      %p.version-hint No versions yet. Check in to get comments.
+    - versions.each_with_index do |version, index|
+      = link_to writing_entry_version_path(entry, version), class: "version-menu-item" do
+        %strong= "v#{version.number}"
+        %span= version.note || "No note"
+        %small= "#{version.created_at.strftime('%b %d, %Y')} · #{index.zero? ? 'Latest' : 'View only'}"
