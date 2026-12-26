@@ -1,0 +1,7 @@
+%aside.comment-panel{ "aria-label": "Comments" }
+  %p.comment-panel-title Comments
+  - anchors = version.anchored_threads.to_a
+  - if anchors.empty?
+    %p.version-hint= writable ? "Select some text to comment on it." : "No comments on this version."
+  - anchors.each do |anchor|
+    = render "comments/thread", anchor: anchor, entry: entry, writable: writable

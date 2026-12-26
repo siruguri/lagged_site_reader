@@ -1,0 +1,18 @@
+- thread = anchor.comment_thread
+%details.comment-thread{ id: "comment_thread_#{thread.id}", open: thread.open?, data: { status: thread.status, quote: anchor.quote, prefix: anchor.prefix, suffix: anchor.suffix, start: anchor.start_offset } }
+  %summary.comment-quote
+    - if thread.resolved?
+      %span.comment-resolved Resolved
+    %span= truncate(anchor.quote, length: 80)
+  - thread.comments.each do |comment|
+    .comment
+      .comment-meta
+        %strong= comment.author_name
+        %span= comment.created_at.strftime("%b %d, %Y")
+      = simple_format(comment.body, class: "comment-body")
+  - if writable
+    - if thread.open?
+      = form_with(url: writing_entry_comment_thread_comments_path(entry, thread), class: "comment-form") do
+        %textarea.field-input.comment-input{ name: "body", rows: 2, required: true, placeholder: "Reply", "aria-label": "Reply" }
+        %button.btn-outline{ type: "submit" } Reply
+    = button_to (thread.open? ? "Resolve" : "Reopen"), writing_entry_comment_thread_path(entry, thread), method: :patch, params: { status: thread.open? ? "resolved" : "open" }, class: "comment-status-btn"

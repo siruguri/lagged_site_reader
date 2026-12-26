@@ -7,6 +7,7 @@ class Account < ApplicationRecord
 
   has_many :writing_entries, dependent: :destroy
   has_one :profile, dependent: :destroy
+  has_many :comments, dependent: :destroy
 
   after_create :create_profile!
 end

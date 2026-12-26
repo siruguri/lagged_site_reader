@@ -1,6 +1,8 @@
 class WritingEntry < ApplicationRecord
   belongs_to :account
   has_rich_text :content
+  # Declared before versions, so anchors are removed before the versions they point at.
+  has_many :comment_threads, dependent: :destroy
   has_many :versions, class_name: "EntryVersion", dependent: :destroy
 
   enum :status, { draft: 0, published: 1 }
@@ -8,6 +10,11 @@ class WritingEntry < ApplicationRecord
   enum :kind, { writing_practice: "writing_practice", journal_entry: "journal_entry" }, validate: true
 
   validates :title, :content, presence: true
+
+  # The entries an account can get to, and so comment on. Sharing belongs here.
+  def self.accessible_to(account)
+    where(account: account)
+  end
 
   def latest_version
     versions.order(:number).last

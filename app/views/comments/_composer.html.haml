@@ -1,0 +1,12 @@
+%button.comment-add{ type: "button", hidden: true, title: "Comment on selection", "aria-label": "Comment on selection" }
+  %svg{width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true"}
+    %path{d: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"}
+
+= form_with(url: writing_entry_comment_threads_path(entry), class: "comment-composer", html: { hidden: true }) do
+  %input{ type: "hidden", name: "version_number", value: version.number }
+  - %w[quote prefix suffix start_offset].each do |field|
+    %input{ type: "hidden", name: "anchor[#{field}]" }
+  %textarea.field-input.comment-input{ name: "body", rows: 3, required: true, placeholder: "Add a comment", "aria-label": "Comment" }
+  .flex.gap-3.justify-end
+    %button.btn-outline.comment-cancel{ type: "button" } Cancel
+    %button.btn-outline{ type: "submit" } Comment

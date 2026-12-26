@@ -1,13 +1,21 @@
-.max-w-2xl.mx-auto.py-4.px-4
+- content_for :head do
+  = javascript_import_module_tag "writing_entries_comments"
 
+- commented = @version.comment_anchors.exists?
+
+.mx-auto.py-4.px-4{ class: commented ? "comment-page" : "max-w-2xl" }
   %p.unchecked-banner
     = "Version #{@version.number}, checked in #{@version.created_at.strftime('%b %d, %Y')}. View only."
     = link_to "Back to the entry", writing_entry_path(@writing_entry)
 
-  .mb-8
-    %h1.page-title.text-4xl= @version.title
-    - if @version.note
-      %p.version-hint= @version.note
+  %div{ class: ("comment-layout" if commented) }
+    .comment-stage
+      .mb-8
+        %h1.page-title.text-4xl= @version.title
+        - if @version.note
+          %p.version-hint= @version.note
 
-  .writing-card.leading-relaxed
-    = @version.content
+      .writing-card.leading-relaxed
+        = @version.content
+    - if commented
+      = render "comments/panel", entry: @writing_entry, version: @version, writable: false

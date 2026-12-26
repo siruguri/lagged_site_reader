@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_000000) do
   create_table "accounts", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -64,6 +64,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_000000) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "comment_anchors", force: :cascade do |t|
+    t.integer "comment_thread_id", null: false
+    t.integer "entry_version_id", null: false
+    t.text "quote", null: false
+    t.string "prefix", default: "", null: false
+    t.string "suffix", default: "", null: false
+    t.integer "start_offset", null: false
+    t.datetime "created_at", null: false
+    t.index ["comment_thread_id", "entry_version_id"], name: "idx_on_comment_thread_id_entry_version_id_902538aeda", unique: true
+    t.index ["entry_version_id"], name: "index_comment_anchors_on_entry_version_id"
+  end
+
+  create_table "comment_threads", force: :cascade do |t|
+    t.integer "writing_entry_id", null: false
+    t.string "status", default: "open", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["writing_entry_id"], name: "index_comment_threads_on_writing_entry_id"
+  end
+
+  create_table "comments", force: :cascade do |t|
+    t.integer "comment_thread_id", null: false
+    t.integer "account_id", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_comments_on_account_id"
+    t.index ["comment_thread_id"], name: "index_comments_on_comment_thread_id"
   end
 
   create_table "crawled_urls", force: :cascade do |t|
@@ -162,6 +192,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_000000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "comment_anchors", "comment_threads"
+  add_foreign_key "comment_anchors", "entry_versions"
+  add_foreign_key "comment_threads", "writing_entries"
+  add_foreign_key "comments", "accounts"
+  add_foreign_key "comments", "comment_threads"
   add_foreign_key "entry_versions", "writing_entries"
   add_foreign_key "profiles", "accounts"
   add_foreign_key "writing_entries", "accounts"
