@@ -1679,3 +1679,145 @@ trix-editor.doc-body:empty::before {
 .comment-body { margin: 2px 0 0; }
 
 .comment-form { margin-top: 10px; }
+
+/* Tags (writing_entries editor and show) */
+.tag-box {
+  position: relative;
+  margin-bottom: 1.25rem;
+  padding-bottom: 10px;
+  border-bottom: 1px solid oklch(0.92 0.015 75);
+}
+
+.doc-title:has(+ .tag-box) { margin-bottom: 0.75rem; }
+
+/* A fixed height, so the text doesn't move when the first tag arrives. */
+.tag-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  overflow: hidden;
+  padding: 0 2px;
+}
+
+.tag-chips { display: flex; gap: 8px; }
+
+.tag-hint { font-size: 13px; color: oklch(0.5 0.02 60); }
+
+.tag-chip,
+.tag-more {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  border-radius: 16px;
+  font-size: 14px;
+  white-space: nowrap;
+  color: oklch(0.36 0.04 65);
+}
+
+.tag-chip {
+  padding: 0 3px 0 12px;
+  background: oklch(0.94 0.025 80);
+  border: 1px solid oklch(0.87 0.04 80);
+}
+
+.tag-label {
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tag-remove {
+  width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tag-remove:hover { background: oklch(0.89 0.04 80); }
+
+.tag-more {
+  justify-content: center;
+  min-width: 44px;
+  padding: 0 12px;
+  border: 1px dashed oklch(0.7 0.06 75);
+  cursor: pointer;
+}
+
+.tag-panel {
+  position: absolute;
+  top: 44px;
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: min(380px, 100%);
+  max-height: 220px;
+  overflow: auto;
+  padding: 14px;
+  background: #fff;
+  border: 1px solid oklch(0.87 0.015 70);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px -8px oklch(0.4 0.03 60 / 0.3);
+}
+
+.tag-undo {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 50;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 4px 8px 4px 16px;
+  border-radius: 10px;
+  background: oklch(0.26 0.02 50);
+  color: oklch(0.97 0.005 80);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.tag-undo-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  color: oklch(0.84 0.11 80);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* [hidden] needs restating where a class sets its own display. */
+.tag-more[hidden],
+.tag-hint[hidden],
+.tag-panel[hidden],
+.tag-undo[hidden] { display: none; }
+
+.tag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 200;
+  padding-right: 12px;
+  pointer-events: none;
+  box-shadow: 0 6px 16px oklch(0.4 0.03 60 / 0.25);
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+.tag-list .tag-chip {
+  margin: 0;
+  padding-right: 12px;
+  line-height: 1;
+  list-style: none;
+}

@@ -31,6 +31,10 @@
     .comment-stage
       .mb-8
         %h1.page-title.text-4xl= (@shown_version || @writing_entry).title
+        - if @writing_entry.tags.any?
+          %ul.tag-list{ "aria-label": "Tags" }
+            - @writing_entry.tags.each do |tag|
+              %li.tag-chip= "##{tag}"
 
       .writing-card.leading-relaxed.relative.has-edit-link
         = link_to edit_writing_entry_path(@writing_entry), class: "entry-edit-link", title: "Edit", "aria-label": "Edit" do

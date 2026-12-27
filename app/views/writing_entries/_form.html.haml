@@ -1,5 +1,5 @@
 - content_for :head do
-  = javascript_import_module_tag "trix", "@rails/actiontext", "trix_paragraphs", "writing_entries_prompt", "writing_entries_shortcuts", "writing_entries_check_in", "writing_timer"
+  = javascript_import_module_tag "trix", "@rails/actiontext", "trix_paragraphs", "writing_entries_tags", "writing_entries_prompt", "writing_entries_shortcuts", "writing_entries_check_in", "writing_timer"
 
 %div{class: "w-[90%] mx-auto py-6"}
   = form_with(model: @writing_entry, local: true) do |form|
@@ -20,6 +20,7 @@
     .doc-page
       = form.label :title, class: "sr-only"
       = form.text_area :title, rows: 1, placeholder: "Untitled", autofocus: @writing_entry.new_record?, class: "doc-title"
+      = render "tag_box", entry: @writing_entry
       = form.label :content, class: "sr-only"
       .no-toolbar
         = form.rich_textarea :content, placeholder: "Start writing...", class: "doc-body trix-content"

@@ -68,6 +68,6 @@ class WritingEntriesController < ApplicationController
   private
 
   def writing_entry_params
-    params.require(:writing_entry).permit(:title, :content, :status, :visibility, :typing_duration_seconds, :kind)
+    params.require(:writing_entry).permit(:title, :content, :status, :visibility, :typing_duration_seconds, :kind, tags: [])
   end
 end

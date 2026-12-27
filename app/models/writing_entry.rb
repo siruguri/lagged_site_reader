@@ -11,6 +11,11 @@ class WritingEntry < ApplicationRecord
 
   validates :title, :content, presence: true
 
+  # Free-form labels typed as #tag in the editor. Anything that isn't a valid tag is dropped.
+  # Keep the format in step with writing_entries_tags.js.
+  TAG_FORMAT = /\A[a-z0-9_-]{3,}\z/
+  normalizes :tags, with: ->(tags) { Array(tags).map { |tag| tag.to_s.downcase }.grep(TAG_FORMAT).uniq }
+
   # The entries an account can get to, and so comment on. Sharing belongs here.
   def self.accessible_to(account)
     where(account: account)

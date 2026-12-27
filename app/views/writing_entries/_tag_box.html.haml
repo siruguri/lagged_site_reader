@@ -1,0 +1,15 @@
+-# The hidden inputs are what gets saved; writing_entries_tags.js draws the chips from them.
+.tag-box
+  -# Sent even with no tags, so that removing the last one is saved.
+  = hidden_field_tag "writing_entry[tags][]", "", id: nil
+  .tag-values
+    - entry.tags.each do |tag|
+      = hidden_field_tag "writing_entry[tags][]", tag, id: nil
+  .tag-row
+    %button.tag-more{ type: "button", "aria-expanded": "false", hidden: true }
+    .tag-chips
+    %span.tag-hint Type #word, then space or Enter
+  .tag-panel{ role: "group", "aria-label": "Older tags", hidden: true }
+  .tag-undo{ role: "status", hidden: true }
+    %span.tag-undo-text
+    %button.tag-undo-btn{ type: "button" } Undo
