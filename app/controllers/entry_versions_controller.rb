@@ -16,6 +16,6 @@ class EntryVersionsController < ApplicationController
   private
 
   def set_writing_entry
-    @writing_entry = current_account.writing_entries.find(params[:writing_entry_id])
+    @writing_entry = current_account.writing_entries.writing_practice.find(params[:writing_entry_id])
   end
 end

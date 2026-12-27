@@ -28,6 +28,19 @@ RSpec.describe "Writing entry tags", type: :request do
     expect(account.writing_entries.last.tags).to eq(["calm"])
   end
 
+  it "hands the editor the account's own tags, most used first" do
+    entry
+    account.writing_entries.create!(title: "Two", content: "Words", tags: ["calm", "rain"])
+    account.writing_entries.create!(title: "Three", content: "Words", tags: ["rain"])
+    other = Account.create!(email: "other@example.com", password: "password123456", confirmed_at: Time.current)
+    other.writing_entries.create!(title: "Theirs", content: "Words", tags: ["secret"])
+
+    get new_writing_entry_path
+
+    library = Nokogiri::HTML(response.body).at_css(".tag-box")["data-library"]
+    expect(JSON.parse(library)).to eq([["rain", 2], ["calm", 1], ["lake", 1]])
+  end
+
   it "lists tags on the entry page and hands them to the editor" do
     get writing_entry_path(entry)
     expect(response.body).to include("#lake")

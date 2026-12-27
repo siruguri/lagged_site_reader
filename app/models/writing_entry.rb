@@ -21,6 +21,16 @@ class WritingEntry < ApplicationRecord
     where(account: account)
   end
 
+  # [tag, number of entries using it], most used first. Feeds the editor's suggestions.
+  def self.tag_counts
+    all.pluck(:tags).flatten.tally.sort_by { |tag, count| [-count, tag] }
+  end
+
+  # Journal entries have no versions, and so no comments, which attach to versions.
+  def versioned?
+    writing_practice?
+  end
+
   def latest_version
     versions.order(:number).last
   end

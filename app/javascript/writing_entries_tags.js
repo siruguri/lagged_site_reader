@@ -3,11 +3,17 @@
 
 // Keep the minimum length in step with WritingEntry::TAG_FORMAT.
 const TYPED_TAG = /(?:^|\s)#([A-Za-z0-9_-]{3,})$/;
+// The word being typed, which may still be just "#".
+const PARTIAL_TAG = /(?:^|\s)#([A-Za-z0-9_-]*)$/;
 const VISIBLE = 4;
+const SUGGESTIONS = 5;
 const UNDO_MS = 5000;
 
 let removed = null;
 let undoTimer = null;
+// The open suggestion list, and where a list closed with Escape was.
+let suggestion = null;
+let dismissedAt = null;
 
 const box = () => document.querySelector('.tag-box');
 const inputs = () => [...box().querySelectorAll('.tag-values input')];
@@ -115,23 +121,27 @@ function fly(tag, from) {
   });
 }
 
-// Removes a "#word" that ends at the caret. Returns false if there isn't one.
-function convert(trixElement) {
+// The match for a tag word that ends at the caret, or null.
+function wordAtCaret(trixElement, pattern) {
   const editor = trixElement.editor;
   const [start, end] = editor.getSelectedRange();
-  if (start !== end) return false;
+  if (start !== end) return null;
   // "#include" in a code block is code, not a tag.
-  if (window.getSelection().anchorNode?.parentElement?.closest('pre')) return false;
+  if (window.getSelection().anchorNode?.parentElement?.closest('pre')) return null;
 
-  const match = editor.getDocument().toString().slice(0, end).match(TYPED_TAG);
-  if (!match) return false;
+  const match = editor.getDocument().toString().slice(0, end).match(pattern);
+  if (!match) return null;
 
-  const tag = match[1].toLowerCase();
-  const wordStart = end - match[1].length - 1;
-  const from = editor.getClientRectAtPosition(wordStart);
+  return { query: match[1].toLowerCase(), start: end - match[1].length - 1, end };
+}
+
+// Takes the typed word out of the text and adds the tag to the box.
+function applyTag(trixElement, tag, word) {
+  const editor = trixElement.editor;
+  const from = editor.getClientRectAtPosition(word.start);
 
   editor.recordUndoEntry('Tag');
-  editor.setSelectedRange([wordStart, end]);
+  editor.setSelectedRange([word.start, word.end]);
   editor.deleteInDirection('backward');
 
   const list = tags();
@@ -141,8 +151,164 @@ function convert(trixElement) {
     save([...list, tag]);
     if (from) fly(tag, from);
   }
+}
+
+// Removes a "#word" that ends at the caret. Returns false if there isn't one.
+function convert(trixElement) {
+  const word = wordAtCaret(trixElement, TYPED_TAG);
+  if (!word) return false;
+
+  applyTag(trixElement, word.query, word);
   return true;
 }
+
+const panel = () => document.querySelector('.tag-suggest');
+
+function closeSuggestions() {
+  suggestion?.trixElement.removeAttribute('aria-activedescendant');
+  suggestion = null;
+  const element = panel();
+  if (element) element.hidden = true;
+}
+
+function highlight(index) {
+  suggestion.active = index;
+  suggestion.trixElement.removeAttribute('aria-activedescendant');
+  panel().querySelectorAll('[role="option"]').forEach((option, i) => {
+    option.setAttribute('aria-selected', i === index);
+    if (i === index) suggestion.trixElement.setAttribute('aria-activedescendant', option.id);
+  });
+}
+
+function pick(index) {
+  const { trixElement, matches, word } = suggestion;
+  closeSuggestions();
+  applyTag(trixElement, matches[index][0], word);
+}
+
+function option([tag, count], index, query) {
+  const element = document.createElement('button');
+  element.type = 'button';
+  element.id = `tag-suggestion-${index}`;
+  element.tabIndex = -1;
+  element.setAttribute('role', 'option');
+
+  const name = document.createElement('span');
+  const typed = document.createElement('strong');
+  const at = tag.indexOf(query);
+  typed.textContent = query;
+  name.append('#', tag.slice(0, at), typed, tag.slice(at + query.length));
+
+  const uses = document.createElement('span');
+  uses.className = 'tag-suggest-count';
+  uses.textContent = count;
+
+  element.append(name, uses);
+  // Keeps the caret in the editor.
+  element.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+    pick(index);
+  });
+  return element;
+}
+
+// Said in place of the list when there is nothing to suggest.
+function emptyMessage(query, used) {
+  if (used.includes(query)) return `#${query} is already on this entry`;
+  if (query.length >= 3) return `New tag: Space or Enter adds #${query}`;
+  if (query) return 'No match. A new tag needs 3 characters';
+  return 'No other tags to suggest. Type a new one';
+}
+
+// At the right of the page, level with the caret's line. If the typed word is
+// over there too, the list goes to the left so that it never covers the word.
+function place(trixElement, word) {
+  const element = panel();
+  const page = element.offsetParent.getBoundingClientRect();
+  const wordStart = trixElement.editor.getClientRectAtPosition(word.start);
+  const caret = trixElement.editor.getClientRectAtPosition(word.end);
+  if (!wordStart || !caret) return;
+
+  element.classList.remove('is-left');
+  if (caret.right > element.getBoundingClientRect().left - 24) element.classList.add('is-left');
+
+  // Moved up if it would run off the bottom of the window.
+  const top = Math.min(caret.top - 12, window.innerHeight - element.offsetHeight - 8);
+  element.style.top = `${top - page.top}px`;
+}
+
+function suggest(trixElement) {
+  if (!box() || !panel() || document.activeElement !== trixElement) return closeSuggestions();
+
+  const word = wordAtCaret(trixElement, PARTIAL_TAG);
+  if (!word) {
+    dismissedAt = null;
+    return closeSuggestions();
+  }
+  if (word.start === dismissedAt) return closeSuggestions();
+
+  const used = tags();
+  const matches = JSON.parse(box().dataset.library)
+    .filter(([tag]) => tag.includes(word.query) && !used.includes(tag))
+    // Tags that start with the word come first; each group stays most used first.
+    .sort(([a], [b]) => b.startsWith(word.query) - a.startsWith(word.query))
+    .slice(0, SUGGESTIONS);
+
+  // Keep the highlight while the word is unchanged.
+  const same = suggestion && suggestion.word.start === word.start && suggestion.word.query === word.query;
+  const { active, moved } = same ? suggestion : { active: 0, moved: false };
+
+  suggestion = { trixElement, word, matches, active, moved };
+  panel().querySelector('[role="listbox"]').replaceChildren(
+    ...matches.map((match, i) => option(match, i, word.query)),
+  );
+  highlight(active);
+
+  const empty = panel().querySelector('.tag-suggest-empty');
+  empty.textContent = matches.length ? '' : emptyMessage(word.query, used);
+  empty.hidden = matches.length > 0;
+  panel().querySelector('.tag-suggest-hint').hidden = matches.length === 0;
+  panel().hidden = false;
+  place(trixElement, word);
+}
+
+// Waits for Trix to finish drawing, so that the caret can be measured.
+function queueSuggest(e) {
+  const trixElement = e.target;
+  requestAnimationFrame(() => suggest(trixElement));
+}
+
+document.addEventListener('trix-change', queueSuggest);
+document.addEventListener('trix-selection-change', queueSuggest);
+document.addEventListener('trix-focus', queueSuggest);
+document.addEventListener('trix-blur', closeSuggestions);
+document.addEventListener('turbo:before-cache', closeSuggestions);
+
+// While the list is open these keys belong to it. Enter only picks after an
+// arrow key, so that otherwise it still makes the tag as typed.
+window.addEventListener('keydown', (e) => {
+  if (!suggestion || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target !== suggestion.trixElement) return;
+
+  const count = suggestion.matches.length;
+  // With nothing to pick, only Escape is the list's.
+  if (!count && e.key !== 'Escape') return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (e.shiftKey) return;
+    suggestion.moved = true;
+    highlight((suggestion.active + (e.key === 'ArrowDown' ? 1 : count - 1)) % count);
+  } else if ((e.key === 'Tab' && !e.shiftKey) || (e.key === 'Enter' && !e.shiftKey && suggestion.moved)) {
+    pick(suggestion.active);
+  } else if (e.key === 'Escape') {
+    dismissedAt = suggestion.word.start;
+    closeSuggestions();
+  } else {
+    return;
+  }
+
+  e.preventDefault();
+  e.stopImmediatePropagation();
+}, true);
 
 // On window in the capture phase, so this runs before trix_paragraphs and Trix.
 // A space that makes a tag is swallowed; Enter still starts its new line.

@@ -4,7 +4,7 @@
 %div{class: "w-[90%] mx-auto py-6"}
   = form_with(model: @writing_entry, local: true) do |form|
     .flex.flex-wrap.items-center.gap-3.mb-4
-      - unless @writing_entry.new_record?
+      - if @writing_entry.persisted? && @writing_entry.versioned?
         = render "version_status", entry: @writing_entry
       %span#writing-timer.writing-timer 0:00
       #prompt-spinner.hidden{class: "animate-spin rounded-full h-5 w-5 border-2 prompt-spinner"}
@@ -14,7 +14,7 @@
             Get Today's Prompt
         = link_to "Cancel", @writing_entry.new_record? ? root_path : writing_entry_path(@writing_entry), class: "btn-outline"
         = form.submit @writing_entry.new_record? ? "Submit" : "Save", class: @writing_entry.new_record? ? "new-writing-entry-btn border-0 cursor-pointer" : "btn-outline"
-        - unless @writing_entry.new_record?
+        - if @writing_entry.persisted? && @writing_entry.versioned?
           = render "check_in", entry: @writing_entry
 
     .doc-page

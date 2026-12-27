@@ -10,7 +10,7 @@ module Commenting
   private
 
   def set_writing_entry
-    @writing_entry = WritingEntry.accessible_to(current_account).find(params[:writing_entry_id])
+    @writing_entry = WritingEntry.accessible_to(current_account).writing_practice.find(params[:writing_entry_id])
   end
 
   # The page may be out of date: a newer version can be checked in while it is open.

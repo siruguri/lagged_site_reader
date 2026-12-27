@@ -1,5 +1,5 @@
 -# The hidden inputs are what gets saved; writing_entries_tags.js draws the chips from them.
-.tag-box
+.tag-box{ data: { library: current_account.writing_entries.tag_counts.to_json } }
   -# Sent even with no tags, so that removing the last one is saved.
   = hidden_field_tag "writing_entry[tags][]", "", id: nil
   .tag-values
@@ -13,3 +13,8 @@
   .tag-undo{ role: "status", hidden: true }
     %span.tag-undo-text
     %button.tag-undo-btn{ type: "button" } Undo
+-# Outside .tag-box so that it is positioned against the page, level with the line being typed.
+#tag-suggest.tag-suggest{ hidden: true }
+  #tag-suggest-list{ role: "listbox", "aria-label": "Tag suggestions" }
+  .tag-suggest-empty{ role: "status", hidden: true }
+  .tag-suggest-hint Tab to pick · Space keeps yours

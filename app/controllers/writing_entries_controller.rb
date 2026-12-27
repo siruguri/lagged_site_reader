@@ -6,8 +6,8 @@ class WritingEntriesController < ApplicationController
   def show
     @writing_entry = current_account.writing_entries.find(params[:id])
     # With unchecked changes, show the latest version unless the current text is asked for.
-    @latest_version = @writing_entry.latest_version
-    @unchecked_changes = @writing_entry.version_state == "changed"
+    @latest_version = @writing_entry.latest_version if @writing_entry.versioned?
+    @unchecked_changes = @latest_version && @writing_entry.version_state == "changed"
     @shown_version = @latest_version if @unchecked_changes && !params[:current]
   end
 
@@ -38,7 +38,7 @@ class WritingEntriesController < ApplicationController
     saved = @writing_entry.transaction do
       next false unless @writing_entry.update(writing_entry_params)
 
-      @writing_entry.check_in!(note: params[:version_note]) if params[:check_in]
+      @writing_entry.check_in!(note: params[:version_note]) if params[:check_in] && @writing_entry.versioned?
       true
     end
 
