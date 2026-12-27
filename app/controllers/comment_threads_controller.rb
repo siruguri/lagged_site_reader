@@ -9,13 +9,4 @@ class CommentThreadsController < ApplicationController
     CommentThread.start!(version: version, author: current_account, anchor: anchor, body: params[:body])
     redirect_to writing_entry_path(@writing_entry)
   end
-
-  # Resolves or reopens.
-  def update
-    thread = @writing_entry.comment_threads.find(params[:id])
-    return reject_old_version unless thread.writable?
-
-    thread.update!(status: params[:status])
-    redirect_to writing_entry_path(@writing_entry), status: :see_other
-  end
 end

@@ -29,13 +29,8 @@ body {
   align-items: center;
 }
 
-.navbar-brand {
-  font-weight: 300;
-  font-size: 1.1rem;
-  color: #2557a7;
-}
-
 .navbar-auth {
+  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -754,12 +749,12 @@ ol li {
   color: oklch(0.6 0.02 60);
 }
 
-/* Kind tabs: primary navigation in the navbar (writing_entries#index) */
+/* Kind links: primary navigation in the navbar */
 .entry-tabs {
   display: flex;
   flex: 1;
   gap: 24px;
-  margin: 0 32px;
+  margin: 0 32px 0 0;
 }
 
 .entry-tab {
@@ -779,7 +774,6 @@ ol li {
 
 .entry-tab:hover { color: oklch(0.24 0.02 50); }
 
-.entry-tab[aria-selected="true"],
 .entry-tab[aria-current="page"] {
   border-bottom-color: oklch(0.62 0.1 75);
   color: oklch(0.24 0.02 50);
@@ -1631,8 +1625,22 @@ trix-editor.doc-body:empty::before {
   font-size: 14px;
 }
 
+.comment-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.comment-toggle-all {
+  font-size: 13px;
+  color: #2557a7;
+  cursor: pointer;
+}
+
 .comment-panel-title {
-  margin: 0 0 8px;
+  margin: 0;
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1656,12 +1664,6 @@ trix-editor.doc-body:empty::before {
   overflow-wrap: anywhere;
 }
 
-.comment-resolved {
-  margin-right: 6px;
-  font-style: normal;
-  color: oklch(0.42 0.11 155);
-}
-
 .comment { margin-top: 10px; overflow-wrap: anywhere; }
 
 .comment-meta {
@@ -1677,10 +1679,3 @@ trix-editor.doc-body:empty::before {
 .comment-body { margin: 2px 0 0; }
 
 .comment-form { margin-top: 10px; }
-
-.comment-status-btn {
-  margin-top: 8px;
-  font-size: 13px;
-  color: #2557a7;
-  cursor: pointer;
-}

@@ -21,7 +21,7 @@ Rails.application.routes.draw do
       patch :toggle_status
     end
     resources :versions, only: [:show, :create], param: :number, controller: "entry_versions"
-    resources :comment_threads, only: [:create, :update] do
+    resources :comment_threads, only: :create do
       resources :comments, only: :create
     end
   end

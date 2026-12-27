@@ -25,7 +25,6 @@ RSpec.describe "Comments", type: :request do
     start_thread
 
     thread = entry.comment_threads.sole
-    expect(thread).to be_open
     expect(thread.anchors.sole).to have_attributes(entry_version: version, quote: "First", suffix: " words")
     expect(thread.comments.sole.body).to eq("Stronger verb?")
 
@@ -42,17 +41,12 @@ RSpec.describe "Comments", type: :request do
     expect([ CommentThread.count, CommentAnchor.count, Comment.count ]).to eq([ 0, 0, 0 ])
   end
 
-  it "replies, resolves and reopens" do
+  it "takes replies" do
     thread = thread_on_version
 
     post writing_entry_comment_thread_comments_path(entry, thread), params: { body: "Changed it" }
-    patch writing_entry_comment_thread_path(entry, thread), params: { status: "resolved" }
 
     expect(thread.comments.count).to eq(2)
-    expect(thread.reload).to be_resolved
-
-    patch writing_entry_comment_thread_path(entry, thread), params: { status: "open" }
-    expect(thread.reload).to be_open
   end
 
   it "keeps threads on older versions read only" do
@@ -61,11 +55,9 @@ RSpec.describe "Comments", type: :request do
 
     start_thread(number: 1)
     post writing_entry_comment_thread_comments_path(entry, thread), params: { body: "Late reply" }
-    patch writing_entry_comment_thread_path(entry, thread), params: { status: "resolved" }
 
     expect(CommentThread.count).to eq(1)
     expect(thread.comments.count).to eq(1)
-    expect(thread.reload).to be_open
 
     get writing_entry_version_path(entry, 1)
     expect(response.body).to include("Stronger verb?")
@@ -112,10 +104,6 @@ RSpec.describe "Comments", type: :request do
 
     sign_in stranger
     post writing_entry_comment_thread_comments_path(entry, thread), params: { body: "Hello" }
-    expect(response).to have_http_status(:not_found)
-
-    sign_in stranger
-    patch writing_entry_comment_thread_path(entry, thread), params: { status: "resolved" }
     expect(response).to have_http_status(:not_found)
   end
 end

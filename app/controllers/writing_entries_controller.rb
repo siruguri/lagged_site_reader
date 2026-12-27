@@ -18,12 +18,11 @@ class WritingEntriesController < ApplicationController
     @all_kind = params[:kind] if WritingEntry.kinds.key?(params[:kind])
     @all_of_kind = by_kind.fetch(@all_kind, []) if @all_kind
     @count_by_kind = by_kind.transform_values(&:size)
-    @recent_by_kind = WritingEntry.kinds.keys.index_with { |kind| by_kind.fetch(kind, []).first(RECENT_PER_TAB) }
     @active_kind = @all_kind || (WritingEntry.kinds.key?(params[:tab]) ? params[:tab] : "writing_practice")
-    @longest_by_kind = by_kind.transform_values do |entries|
-      entries.select { |e| e.typing_duration_seconds.to_i.positive? }.max_by(&:typing_duration_seconds)
-    end
-    @most_words_by_kind = by_kind.transform_values { |entries| entries.max_by(&:word_count) }
+    of_active_kind = by_kind.fetch(@active_kind, [])
+    @recent = of_active_kind.first(RECENT_PER_TAB)
+    @longest = of_active_kind.select { |e| e.typing_duration_seconds.to_i.positive? }.max_by(&:typing_duration_seconds)
+    @most_words = of_active_kind.max_by(&:word_count)
   end
 
   def new

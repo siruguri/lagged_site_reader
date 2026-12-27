@@ -87,15 +87,15 @@ let ranges = new Map(); // thread element => range
 const paint = () => {
   if (!window.CSS?.highlights) return;
 
-  const open = [];
+  const others = [];
   const active = [];
   ranges.forEach((range, thread) => {
     if (thread.classList.contains('is-active')) active.push(range);
-    else if (thread.dataset.status === 'open') open.push(range);
+    else others.push(range);
   });
   if (pending) active.push(pending.range);
 
-  CSS.highlights.set('comment', new Highlight(...open));
+  CSS.highlights.set('comment', new Highlight(...others));
   CSS.highlights.set('comment-active', new Highlight(...active));
 };
 
@@ -112,6 +112,19 @@ const closeComposer = () => {
   paint();
 };
 
+const threads = () => [...document.querySelectorAll('.comment-thread')];
+
+// "Close All" only once every thread is open.
+const labelToggleAll = () => {
+  const button = document.querySelector('.comment-toggle-all');
+  if (button) button.textContent = threads().every((thread) => thread.open) ? 'Close All' : 'Open All';
+};
+
+const toggleAll = () => {
+  const open = !threads().every((thread) => thread.open);
+  threads().forEach((thread) => { thread.open = open; });
+};
+
 const render = () => {
   pending = null;
   ranges = new Map();
@@ -124,6 +137,7 @@ const render = () => {
     });
   }
   paint();
+  labelToggleAll();
 };
 
 // Places an element just under a range, kept inside the column of text.
@@ -171,8 +185,7 @@ const openComposer = () => {
   paint();
 };
 
-const threadAt = (x, y) => [...ranges].find(([thread, range]) =>
-  (thread.dataset.status === 'open' || thread.classList.contains('is-active')) &&
+const threadAt = (x, y) => [...ranges].find(([, range]) =>
   [...range.getClientRects()].some((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom)
 )?.[0];
 
@@ -187,6 +200,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('.comment-add')) return openComposer();
   if (e.target.closest('.comment-cancel')) return closeComposer();
   if (e.target.closest('.comment-composer')) return;
+  if (e.target.closest('.comment-toggle-all')) return toggleAll();
 
   const thread = e.target.closest('.comment-thread');
   if (thread) {
@@ -210,6 +224,16 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     e.target.form.requestSubmit();
   }
+});
+
+// toggle doesn't bubble, so it is caught on the way down.
+document.addEventListener('toggle', (e) => {
+  if (e.target.matches('.comment-thread')) labelToggleAll();
+}, true);
+
+// Posting a comment morphs the page; threads the reader opened stay open.
+document.addEventListener('turbo:before-morph-attribute', (e) => {
+  if (e.detail.attributeName === 'open' && e.target.matches('.comment-thread')) e.preventDefault();
 });
 
 document.addEventListener('turbo:load', render);

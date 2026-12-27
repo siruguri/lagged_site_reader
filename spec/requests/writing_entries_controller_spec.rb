@@ -102,11 +102,15 @@ RSpec.describe "WritingEntriesController#index", type: :request do
 
   before { sign_in account }
 
-  def panel_titles(kind)
-    Nokogiri::HTML(response.body).css("#panel-#{kind} .writing-entry-title").map { |link| link.text.strip }
+  def page
+    Nokogiri::HTML(response.body)
   end
 
-  it "shows the 5 most recent entries of each kind in its own tab" do
+  def titles
+    page.css(".writing-entry-title").map { |link| link.text.strip }
+  end
+
+  it "shows the 5 most recent entries of the chosen kind" do
     6.times do |i|
       account.writing_entries.create!(title: "Practice #{i}", content: "...", created_at: (10 - i).days.ago)
     end
@@ -114,21 +118,24 @@ RSpec.describe "WritingEntriesController#index", type: :request do
 
     get writing_entries_path
 
-    expect(panel_titles("writing_practice")).to eq((1..5).map { |i| "Practice #{i}" }.reverse)
-    expect(panel_titles("journal_entry")).to eq(["Dear Diary"])
+    expect(titles).to eq((1..5).map { |i| "Practice #{i}" }.reverse)
     expect(response.body).to include("See all 6")
+
+    get writing_entries_path(tab: "journal_entry")
+
+    expect(titles).to eq([ "Dear Diary" ])
+    expect(page.at_css(".navbar .entry-tab[aria-current=page]").text.strip).to eq("Journal")
   end
 
-  it "summarizes only the entries in each tab" do
+  it "summarizes only the entries of the chosen kind" do
     account.writing_entries.create!(title: "Short Practice", content: "one")
     account.writing_entries.create!(title: "Long Diary", content: "one two three", kind: :journal_entry)
 
     get writing_entries_path
 
-    page = Nokogiri::HTML(response.body)
-    expect(page.css("#panel-writing_practice .writing-entries-summary").text).to include("Short Practice")
-    expect(page.css("#panel-writing_practice .writing-entries-summary").text).not_to include("Long Diary")
-    expect(page.css("#panel-journal_entry .writing-entries-summary").text).to include("Long Diary")
+    summary = page.css(".writing-entries-summary").text
+    expect(summary).to include("Short Practice")
+    expect(summary).not_to include("Long Diary")
   end
 
   it "lists every entry of one kind when asked" do

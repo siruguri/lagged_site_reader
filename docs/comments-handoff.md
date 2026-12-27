@@ -55,7 +55,7 @@ The user liked the basic schema:
 
 | Piece | Holds |
 |---|---|
-| Thread | One conversation and its status |
+| Thread | One conversation |
 | Comment | A message in a thread (editor or author) |
 | Anchor | Where the thread sits in a version: quote, prefix, suffix, start offset |
 
@@ -68,7 +68,7 @@ The user liked the basic schema:
 - Re-finding anchors in newer versions (exact quote, then context, then approximate,
   else "original text changed") is only needed once threads carry forward, so it is
   not part of the first version.
-- Possible thread statuses for later: open, addressed, resolved, declined.
+- Threads have no status and can't be resolved: comments are a permanent part of the document.
 - Comments attach to the body, not the title (assumption).
 
 ## Working preferences

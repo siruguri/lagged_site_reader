@@ -1,20 +1,9 @@
 - content_for :head do
-  = javascript_import_module_tag "writing_entries_tabs", "writing_entries_status_toggle"
+  = javascript_import_module_tag "writing_entries_status_toggle"
 
 - tab_labels = { "writing_practice" => "Writing Practice", "journal_entry" => "Journal" }
 - new_labels = { "writing_practice" => "New practice piece", "journal_entry" => "New journal entry" }
 - count_nouns = { "writing_practice" => "piece", "journal_entry" => "entry" }
-
-- content_for :primary_nav do
-  - if @all_kind
-    %nav.entry-tabs{ "aria-label": "Primary" }
-      - tab_labels.each do |kind, label|
-        = link_to label, writing_entries_path(tab: kind), class: "entry-tab", "aria-current": (kind == @all_kind ? "page" : nil)
-  - else
-    .entry-tabs{ role: "tablist", "aria-label": "Primary" }
-      - tab_labels.each do |kind, label|
-        %button.entry-tab{ type: "button", role: "tab", id: "tab-#{kind}", "aria-controls": "panel-#{kind}", "aria-selected": (kind == @active_kind).to_s }
-          = label
 
 .max-w-2xl.mx-auto.py-1.px-4
   - if @all_kind
@@ -26,13 +15,11 @@
     - else
       %p.entry-tab-empty Nothing here yet.
   - else
-    - @recent_by_kind.each do |kind, entries|
-      %div{ role: "tabpanel", id: "panel-#{kind}", "aria-labelledby": "tab-#{kind}", hidden: kind != @active_kind }
-        = render "toolbar", kind: kind, count: @count_by_kind.fetch(kind, 0), noun: count_nouns[kind], new_label: new_labels[kind]
-        - if entries.any?
-          = render "summary", longest: @longest_by_kind[kind], most_words: @most_words_by_kind[kind]
-          = render partial: "writing_entry", collection: entries
-        - else
-          %p.entry-tab-empty Nothing here yet.
-        - if @count_by_kind.fetch(kind, 0) > entries.size
-          = link_to "See all #{@count_by_kind[kind]}", writing_entries_path(kind: kind), class: "entry-see-all"
+    = render "toolbar", kind: @active_kind, count: @count_by_kind.fetch(@active_kind, 0), noun: count_nouns[@active_kind], new_label: new_labels[@active_kind]
+    - if @recent.any?
+      = render "summary", longest: @longest, most_words: @most_words
+      = render partial: "writing_entry", collection: @recent
+    - else
+      %p.entry-tab-empty Nothing here yet.
+    - if @count_by_kind.fetch(@active_kind, 0) > @recent.size
+      = link_to "See all #{@count_by_kind[@active_kind]}", writing_entries_path(kind: @active_kind), class: "entry-see-all"

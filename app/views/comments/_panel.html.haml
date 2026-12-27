@@ -1,6 +1,9 @@
 %aside.comment-panel{ "aria-label": "Comments" }
-  %p.comment-panel-title Comments
   - anchors = version.anchored_threads.to_a
+  .comment-panel-header
+    %p.comment-panel-title Comments
+    - if anchors.any?
+      %button.comment-toggle-all{ type: "button" } Open All
   - if anchors.empty?
     %p.version-hint= writable ? "Select some text to comment on it." : "No comments on this version."
   - anchors.each do |anchor|

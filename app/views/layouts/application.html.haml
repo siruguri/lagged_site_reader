@@ -23,9 +23,11 @@
   %body
     %nav.navbar
       .navbar-content
-        .navbar-brand
-          = link_to 'Writing Buddy', root_path
-        = yield :primary_nav
+        - if account_signed_in?
+          - current_kind = @active_kind || @writing_entry&.kind
+          %nav.entry-tabs{ "aria-label": "Primary" }
+            - { "writing_practice" => "Writing Practice", "journal_entry" => "Journal" }.each do |kind, label|
+              = link_to label, writing_entries_path(tab: kind), class: "entry-tab", "aria-current": (kind == current_kind ? "page" : nil)
         .navbar-auth
           - if account_signed_in?
             .user-menu

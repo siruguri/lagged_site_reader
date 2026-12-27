@@ -4,8 +4,6 @@ class CommentThread < ApplicationRecord
   has_many :anchors, class_name: "CommentAnchor", dependent: :destroy
   has_many :comments, -> { order(:created_at, :id) }, dependent: :destroy
 
-  enum :status, { open: "open", resolved: "resolved" }, validate: true
-
   def self.start!(version:, author:, anchor:, body:)
     transaction do
       thread = create!(writing_entry: version.writing_entry)
@@ -15,7 +13,7 @@ class CommentThread < ApplicationRecord
     end
   end
 
-  # Only threads on the latest version take replies and status changes.
+  # Only threads on the latest version take replies.
   def writable?
     anchors.exists?(entry_version: writing_entry.latest_version)
   end
