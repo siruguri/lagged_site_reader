@@ -375,7 +375,7 @@ PLATFORMS
   x86_64-linux
 
 DEPENDENCIES
-  aws-sdk-s3 (~> 1.0)
+  aws-sdk-s3 (~> 1.250)
   bootsnap
   brakeman
   debug
