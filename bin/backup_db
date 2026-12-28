@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+#
+# Snapshot the production SQLite database and upload it to S3.
+# Runs on the Ubuntu host (not inside Docker), usually from cron.
+#
+# Needs: sqlite3, gzip, flock, aws (CLI).
+# Reads AWS keys from <app root>/.env.backup:
+#
+#   AWS_ACCESS_KEY_ID=...
+#   AWS_SECRET_ACCESS_KEY=...
+#   AWS_DEFAULT_REGION=us-east-1
+#   BACKUP_S3_BUCKET=my-bucket
+#   BACKUP_S3_PREFIX=db-backups      # optional
+
+set -euo pipefail
+umask 077
+
+# cron's PATH is minimal and lacks /snap/bin, where the AWS CLI snap lives.
+export PATH="$PATH:/usr/local/bin:/snap/bin"
+
+APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+ENV_FILE="${BACKUP_ENV_FILE:-$APP_DIR/.env.backup}"
+DB_PATH="${BACKUP_DB_PATH:-$APP_DIR/db/production.sqlite3}"
+
+log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $*"; }
+die() { log "ERROR: $*" >&2; exit 1; }
+trap 'log "ERROR: backup failed at line $LINENO" >&2' ERR
+
+for cmd in sqlite3 gzip flock aws; do
+  command -v "$cmd" >/dev/null || die "$cmd is not installed"
+done
+
+[[ -r "$ENV_FILE" ]] || die "cannot read $ENV_FILE"
+[[ -r "$DB_PATH" ]] || die "cannot read $DB_PATH"
+
+set -a
+# shellcheck disable=SC1090
+source "$ENV_FILE"
+set +a
+
+: "${AWS_ACCESS_KEY_ID:?missing in $ENV_FILE}"
+: "${AWS_SECRET_ACCESS_KEY:?missing in $ENV_FILE}"
+: "${AWS_DEFAULT_REGION:?missing in $ENV_FILE}"
+: "${BACKUP_S3_BUCKET:?missing in $ENV_FILE}"
+PREFIX="${BACKUP_S3_PREFIX:-db-backups}"
+
+WORK_DIR="$(mktemp -d)"
+trap 'rm -rf "$WORK_DIR"' EXIT
+
+# Don't let a slow run overlap with the next one.
+exec 9<"$ENV_FILE"
+flock -n 9 || die "another backup is already running"
+
+STAMP="$(date -u +%Y-%m-%dT%H%M%SZ)"
+SNAPSHOT="$WORK_DIR/production-$STAMP.sqlite3"
+
+# .backup gives a consistent copy while the app is writing; a plain cp can miss
+# data still in the -wal file or catch a half-written page.
+sqlite3 "$DB_PATH" ".timeout 30000" ".backup '$SNAPSHOT'"
+
+CHECK="$(sqlite3 "$SNAPSHOT" 'PRAGMA integrity_check;')"
+[[ "$CHECK" == "ok" ]] || die "integrity check failed: $CHECK"
+
+gzip "$SNAPSHOT"
+
+DEST="s3://$BACKUP_S3_BUCKET/$PREFIX/$(basename "$SNAPSHOT.gz")"
+aws s3 cp "$SNAPSHOT.gz" "$DEST" --only-show-errors
+
+log "uploaded $DEST ($(du -h "$SNAPSHOT.gz" | cut -f1))"
