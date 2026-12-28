@@ -63,3 +63,6 @@ gem "devise",            "~> 5.0"
 gem "haml-rails",        "~> 3.1"
 gem "aws-sdk-s3",        "~> 1.0", require: false
 # -----------------------------------------------------------------
+
+gem "kramdown", "~> 2.6"
+gem "kramdown-parser-gfm", "~> 1.1"

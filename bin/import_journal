@@ -1,0 +1,150 @@
+#!/usr/bin/env ruby
+# Imports a Notion markdown export as journal entries, keeping the original
+# timestamps (read as Pacific time, stored as UTC). Dry run unless --commit is given.
+#
+#   RAILS_ENV=production bin/import_journal path/to/Journal
+#   RAILS_ENV=production bin/import_journal --commit path/to/Journal
+
+require "optparse"
+
+OWNER_EMAIL = "sameers.public@gmail.com"
+EXPORT_TIME_ZONE = "America/Los_Angeles"
+IGNORED_TAGS = [ "daily" ]
+
+options = { commit: false }
+parser = OptionParser.new do |o|
+  o.banner = "Usage: bin/import_journal [-c] DIRECTORY"
+  o.on("-c", "--commit", "Write to the database (default is a dry run)")
+  o.on("-h", "--help", "Show this help") { puts o; exit }
+end
+
+begin
+  parser.parse!(ARGV, into: options)
+rescue OptionParser::ParseError => e
+  abort "#{e.message}\n#{parser}"
+end
+abort parser.to_s unless ARGV.size == 1
+
+directory = File.expand_path(ARGV.first)
+abort "Not a directory: #{directory}" unless File.directory?(directory)
+
+require_relative "../config/environment"
+# Production logs at debug level, which would print every entry's text.
+ActiveRecord::Base.logger = nil
+
+zone = ActiveSupport::TimeZone[EXPORT_TIME_ZONE]
+account = Account.find_by(email: OWNER_EMAIL) or abort "No account with email #{OWNER_EMAIL}"
+
+Entry = Struct.new(:file, :title, :created_at, :tags, :html, :dropped_images, keyword_init: true)
+
+# Notion's export is a "# Title" line, a blank line, "Key: value" properties, a
+# blank line, then the body.
+def parse(path, zone)
+  lines = File.read(path, encoding: "bom|utf-8").lines(chomp: true)
+  title = lines.shift.to_s[/\A# (.+)/, 1]&.strip or raise "no '# Title' on the first line"
+  lines.shift while lines.first&.strip == ""
+
+  properties = {}
+  while (match = lines.first&.match(/\A(Created|Tags): (.*)/))
+    properties[match[1]] = match[2].strip
+    lines.shift
+  end
+  raise "no 'Created:' line" unless properties["Created"]
+
+  html, dropped_images = to_html(lines.join("\n").strip)
+  Entry.new(
+    file: File.basename(path),
+    title: title,
+    created_at: zone.strptime(properties["Created"], "%B %d, %Y %I:%M %p").utc,
+    tags: properties["Tags"].to_s.split(",").map { |tag| tag.strip.downcase.tr(" ", "-") } - IGNORED_TAGS,
+    html: html,
+    dropped_images: dropped_images
+  )
+end
+
+def to_html(markdown)
+  # Text such as "<insert date>" is prose, not HTML, and would otherwise vanish.
+  source = markdown.gsub("<", "&lt;")
+  # Notion can open bold or italic inside a link and close it outside: [**Title](url),**
+  source = source.gsub(/\[(\*+)([^\]\n]*)\]\(([^)\s]*)\)([.,]?)\1/, '\1[\2](\3)\4\1')
+  html = Kramdown::Document.new(source, input: "GFM", hard_wrap: true, syntax_highlighter: nil,
+                                        auto_ids: false, smart_quotes: %w[apos apos quot quot]).to_html
+  fragment = Nokogiri::HTML5.fragment(html)
+
+  images = fragment.css("img")
+  dropped = images.size
+  images.each(&:remove)
+  # Links into the export's attachment folders would be broken.
+  fragment.css("a").each do |link|
+    link.replace(link.children) unless link["href"].to_s.match?(%r{\A(https?:|mailto:)})
+  end
+  # The editor has only one heading level.
+  fragment.css("h2, h3, h4, h5, h6").each { |heading| heading.name = "h1" }
+  fragment.css("p").each { |p| p.remove if p.text.strip.empty? && p.element_children.all? { |c| c.name == "br" } }
+
+  [ fragment.to_html.strip, dropped ]
+end
+
+# Notion only puts attachments in subfolders, so only top-level files are read.
+paths = Dir.glob("*.md", base: directory).sort.map { |name| File.join(directory, name) }
+abort "No .md files in #{directory}" if paths.empty?
+
+existing = account.writing_entries.journal_entry.pluck(:title, :created_at).to_set { |title, at| [ title, at.to_i ] }
+to_import, duplicates, empty, failed = [], [], [], []
+
+paths.each do |path|
+  entry = parse(path, zone)
+  if Nokogiri::HTML5.fragment(entry.html).text.strip.empty?
+    empty << entry.file
+  elsif existing.include?([ entry.title, entry.created_at.to_i ])
+    duplicates << entry.file
+  else
+    to_import << entry
+  end
+rescue StandardError => e
+  failed << "#{File.basename(path)}: #{e.message}"
+end
+
+def list(heading, items)
+  return if items.empty?
+
+  puts "\n#{heading} (#{items.size}):"
+  items.each { |item| puts "  #{item}" }
+end
+
+puts "Database:  #{ActiveRecord::Base.connection_db_config.database} (#{Rails.env})"
+puts "Account:   #{account.email}"
+puts "Time zone: #{zone.name}"
+puts "Files:     #{paths.size}"
+puts "To import: #{to_import.size}"
+if to_import.any?
+  first, last = to_import.map(&:created_at).minmax
+  puts "Dated:     #{first.strftime('%F %R')} to #{last.strftime('%F %R')} UTC"
+end
+list "Skipped, already imported", duplicates
+list "Skipped, no text", empty
+list "Could not parse", failed
+list "Images left out", to_import.select { |e| e.dropped_images.positive? }.map { |e| "#{e.file}: #{e.dropped_images}" }
+
+unless options[:commit]
+  puts "\nDry run: nothing was written. Re-run with --commit to import."
+  exit failed.empty? ? 0 : 1
+end
+
+# All or nothing. no_touching stops saving the body from bumping updated_at to now.
+ActiveRecord::Base.transaction do
+  ActiveRecord::Base.no_touching do
+    to_import.sort_by(&:created_at).each do |item|
+      timestamps = { created_at: item.created_at, updated_at: item.created_at }
+      record = account.writing_entries.new(kind: "journal_entry", title: item.title, tags: item.tags,
+                                           content: item.html, **timestamps)
+      record.rich_text_content.assign_attributes(timestamps)
+      record.save!
+    rescue ActiveRecord::RecordInvalid => e
+      raise "#{item.file}: #{e.message} (nothing was imported)"
+    end
+  end
+end
+
+puts "\nImported #{to_import.size} entries."
+exit failed.empty? ? 0 : 1
