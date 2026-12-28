@@ -18,14 +18,16 @@ parser = OptionParser.new do |o|
   o.on("-h", "--help", "Show this help") { puts o; exit }
 end
 
+# Not parse!: if Bundler's version differs from Gemfile.lock's, loading the app
+# restarts this script with ARGV, which must still hold every flag.
 begin
-  parser.parse!(ARGV, into: options)
+  arguments = parser.parse(ARGV, into: options)
 rescue OptionParser::ParseError => e
   abort "#{e.message}\n#{parser}"
 end
-abort parser.to_s unless ARGV.size == 1
+abort parser.to_s unless arguments.size == 1
 
-directory = File.expand_path(ARGV.first)
+directory = File.expand_path(arguments.first)
 abort "Not a directory: #{directory}" unless File.directory?(directory)
 
 require_relative "../config/environment"
