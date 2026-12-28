@@ -1311,7 +1311,8 @@ ol li {
   transform: translateY(-1px);
 }
 
-.no-toolbar trix-toolbar {
+/* Hides the buttons but keeps the link dialog, which Cmd-K / Ctrl-K opens. */
+.no-toolbar trix-toolbar .trix-button-row {
   display: none;
 }
 
