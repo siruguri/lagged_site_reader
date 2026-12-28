@@ -55,7 +55,7 @@ end
 
 # --- Everything App ----------------------------------------------
 gem "nokogiri",          "~> 1.19"
-gem "sidekiq",           "~> 7.0"
+gem "sidekiq",           "~> 8.1"
 gem "redis",             "~> 6.0"
 gem "sidekiq-scheduler", "~> 6.0"
 gem "json"
