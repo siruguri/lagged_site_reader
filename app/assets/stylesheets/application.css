@@ -808,6 +808,36 @@ ol li {
 
 .entry-see-all:hover { color: oklch(0.24 0.02 50); }
 
+.entry-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.entry-actions {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-left: auto;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid oklch(0.87 0.015 70);
+  border-radius: 10px;
+  background: oklch(0.995 0.004 80);
+}
+
+.entry-action {
+  display: inline-flex;
+  padding: 7px 10px;
+  border-radius: 6px;
+  color: oklch(0.45 0.02 50);
+}
+
+.entry-action:hover {
+  background: oklch(0.95 0.02 75);
+  color: oklch(0.24 0.02 50);
+}
+
 .entry-list-heading {
   margin-bottom: 12px;
   font-weight: 300;
@@ -1575,6 +1605,9 @@ trix-editor.doc-body:empty::before {
 
 /* Comments (writing_entries show and version pages) */
 .comment-page { max-width: 68rem; }
+
+/* Journal entries fill the screen, less a small margin either side. */
+.entry-wide { margin-inline: 2rem; }
 
 .comment-layout {
   display: grid;

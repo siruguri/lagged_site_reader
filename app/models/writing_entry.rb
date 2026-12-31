@@ -26,6 +26,18 @@ class WritingEntry < ApplicationRecord
     all.pluck(:tags).flatten.tally.sort_by { |tag, count| [-count, tag] }
   end
 
+  # The entries either side of this one among the account's entries of the same
+  # kind, by created_at. The id breaks ties between identical timestamps.
+  def previous_entry
+    siblings.where("(writing_entries.created_at, writing_entries.id) < (?, ?)", created_at, id)
+            .order(created_at: :desc, id: :desc).first
+  end
+
+  def next_entry
+    siblings.where("(writing_entries.created_at, writing_entries.id) > (?, ?)", created_at, id)
+            .order(created_at: :asc, id: :asc).first
+  end
+
   # Journal entries have no versions, and so no comments, which attach to versions.
   def versioned?
     writing_practice?
@@ -72,5 +84,11 @@ class WritingEntry < ApplicationRecord
     parts << "#{minutes}m" if minutes.positive?
     parts << "#{secs}s" if secs.positive? && hours.zero?
     parts.join(" ")
+  end
+
+  private
+
+  def siblings
+    self.class.where(account_id: account_id, kind: kind)
   end
 end

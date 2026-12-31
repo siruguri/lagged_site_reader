@@ -9,6 +9,10 @@ class WritingEntriesController < ApplicationController
     @latest_version = @writing_entry.latest_version if @writing_entry.versioned?
     @unchecked_changes = @latest_version && @writing_entry.version_state == "changed"
     @shown_version = @latest_version if @unchecked_changes && !params[:current]
+    if @writing_entry.journal_entry?
+      @previous_entry = @writing_entry.previous_entry
+      @next_entry = @writing_entry.next_entry
+    end
   end
 
   def index

@@ -7,7 +7,9 @@
 -# Comments go on the latest checked-in version, never on an uncommitted draft.
 - commented_version = @latest_version unless @unchecked_changes && !@shown_version
 
-.mx-auto.py-4.px-4{ class: commented_version ? "comment-page" : "max-w-2xl" }
+- width_class = if @writing_entry.journal_entry? then "entry-wide" elsif commented_version then "comment-page" else "max-w-2xl" end
+
+.mx-auto.py-4.px-4{ class: width_class }
   - if @writing_entry.versioned?
     .flex.flex-wrap.items-center.gap-3.mb-4
       = render "version_status", entry: @writing_entry
@@ -31,17 +33,29 @@
   %div{ class: ("comment-layout" if commented_version) }
     .comment-stage
       .mb-8
-        %h1.page-title.text-4xl= (@shown_version || @writing_entry).title
+        .entry-heading
+          %h1.page-title.text-4xl= (@shown_version || @writing_entry).title
+          - if @writing_entry.journal_entry?
+            %nav.entry-actions{ "aria-label": "Entry actions" }
+              - if @previous_entry
+                = link_to writing_entry_path(@previous_entry), class: "entry-action", rel: "prev", title: "Previous: #{@previous_entry.title}", "aria-label": "Previous entry" do
+                  %svg{width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true"}
+                    %path{d: "M15 18l-6-6 6-6"}
+              - if @next_entry
+                = link_to writing_entry_path(@next_entry), class: "entry-action", rel: "next", title: "Next: #{@next_entry.title}", "aria-label": "Next entry" do
+                  %svg{width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true"}
+                    %path{d: "M9 18l6-6-6-6"}
+              = link_to edit_writing_entry_path(@writing_entry), class: "entry-action", title: "Edit", "aria-label": "Edit" do
+                = render "edit_icon"
         - if @writing_entry.tags.any?
           %ul.tag-list{ "aria-label": "Tags" }
             - @writing_entry.tags.each do |tag|
               %li.tag-chip= "##{tag}"
 
-      .writing-card.leading-relaxed.relative.has-edit-link
-        = link_to edit_writing_entry_path(@writing_entry), class: "entry-edit-link", title: "Edit", "aria-label": "Edit" do
-          %svg{width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true"}
-            %path{d: "M12 20h9"}
-            %path{d: "M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"}
+      .writing-card.leading-relaxed.relative{ class: ("has-edit-link" unless @writing_entry.journal_entry?) }
+        - unless @writing_entry.journal_entry?
+          = link_to edit_writing_entry_path(@writing_entry), class: "entry-edit-link", title: "Edit", "aria-label": "Edit" do
+            = render "edit_icon"
         = (@shown_version || @writing_entry).content
       - if commented_version
         = render "comments/composer", entry: @writing_entry, version: commented_version
